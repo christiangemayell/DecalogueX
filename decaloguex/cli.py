@@ -29,6 +29,24 @@ from decaloguex import EARLY_ACCESS_NOTICE, __version__, blindspots, engine, pro
 from decaloguex.explain import explain
 
 
+def split_glued_command(argv: list[str]) -> list[str]:
+    """Turn "scan/Users/me/project" back into "scan" + "/Users/me/project".
+
+    The instructions say: type the command, then drag a folder in. Copy and
+    paste often drops the space at the end, so the dragged location gets
+    glued straight onto the command word (a beta tester hit exactly this
+    on a Mac). If a word starts with a command and the rest looks like a
+    location, split it.
+    """
+    if argv:
+        for command in ("scan", "undo"):
+            rest = argv[0][len(command):]
+            if argv[0].startswith(command) and rest[:1] in ("/", "\\", "~", ".", "'", '"') \
+                    or argv[0].startswith(command) and len(rest) > 2 and rest[1] == ":":  # C:\...
+                return [command, rest.strip("'\"")] + argv[1:]
+    return argv
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point. argv=None means "use the real command line".
 
@@ -60,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     telemetry_cmd = commands.add_parser("telemetry", help="control the anonymous usage stats")
     telemetry_cmd.add_argument("setting", nargs="?", choices=["on", "off", "status"], default="status")
 
-    args = parser.parse_args(argv)
+    args = parser.parse_args(split_glued_command(sys.argv[1:] if argv is None else argv))
     try:
         if args.command == "undo":
             return run_undo(Path(args.path), assume_yes=args.yes, no_color=args.no_color)

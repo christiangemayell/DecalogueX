@@ -10,6 +10,7 @@ from pathlib import Path
 
 import json
 
+from decaloguex import cli
 from decaloguex.cli import run_scan
 from decaloguex.explain import EXPLANATIONS
 
@@ -157,3 +158,17 @@ def test_json_counts_worth_a_look_and_marks_confidence(tmp_path, capsys):
     run_json(tmp_path, show_all=True)
     report = json.loads(capsys.readouterr().out)
     assert {f["confidence"] for f in report["findings"]} == {"sure", "worth_a_look"}
+
+
+def test_a_dragged_location_glued_onto_the_command_still_works():
+    # A beta tester on a Mac: copy and paste dropped the space after "scan",
+    # so dragging a file in gave "scan/Users/me/Downloads/index.html".
+    assert cli.split_glued_command(["scan/Users/me/app"]) == ["scan", "/Users/me/app"]
+    assert cli.split_glued_command(["scan'/Users/me/my app'"]) == ["scan", "/Users/me/my app"]
+    assert cli.split_glued_command([r"scanC:\Users\me\app", "--yes"]) == ["scan", r"C:\Users\me\app", "--yes"]
+    assert cli.split_glued_command(["undo/Users/me/app"]) == ["undo", "/Users/me/app"]
+    assert cli.split_glued_command(["scan."]) == ["scan", "."]
+    # Normal commands are left alone.
+    assert cli.split_glued_command(["scan", "/Users/me/app"]) == ["scan", "/Users/me/app"]
+    assert cli.split_glued_command(["telemetry", "off"]) == ["telemetry", "off"]
+    assert cli.split_glued_command([]) == []
