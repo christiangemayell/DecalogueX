@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         return run_scan(Path(args.path), assume_yes=args.yes, dry_run=args.dry_run,
                         no_color=args.no_color, no_animation=args.no_animation, show_all=args.show_all)
     finally:
-        telemetry.finish()  # let any usage stats finish sending (at most 1.5 seconds)
+        telemetry.finish()  # let any usage stats finish sending (about a second; at most 4)
 
 
 # ===========================================================================

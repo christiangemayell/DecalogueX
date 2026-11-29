@@ -308,13 +308,20 @@ def _post(payload: dict) -> None:
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json", "User-Agent": f"decaloguex/{__version__}"},
         )
-        urllib.request.urlopen(request, timeout=3).close()
+        urllib.request.urlopen(request, timeout=SEND_SECONDS).close()
     except Exception:
         pass  # no internet, PostHog down, anything: the user should never notice
 
 
-def finish(max_seconds: float = 1.5) -> None:
-    """Give background sends a moment to finish before the program exits."""
+# How long a send may take. From Australia to PostHog's EU servers one send
+# took about 1.1 seconds on a good connection, so the old 1.5-second wait
+# cut off sends on slower Wi-Fi: a beta tester's scans never arrived. The
+# wait only lasts as long as the send does (about a second normally).
+SEND_SECONDS = 4
+
+
+def finish(max_seconds: float = SEND_SECONDS) -> None:
+    """Give background sends time to finish before the program exits."""
     for thread in _pending:
         thread.join(timeout=max_seconds)
     _pending.clear()
