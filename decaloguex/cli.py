@@ -186,6 +186,12 @@ def _run(screen: ui.Screen, target: Path, assume_yes: bool, dry_run: bool, ask: 
             screen.say()
             screen.say(screen.dim("  Dry run: nothing was changed."))
         elif fixable == [] and manual:
+            # No question to ask: say why, or it looks like the choice went missing
+            # (a beta tester waited for "fix all", then typed "a" into the terminal).
+            screen.say()
+            screen.say("  " + screen.bold("Nothing here can be fixed automatically,")
+                       + " so there's nothing to choose.")
+            screen.say("  Each ✋ card above says what to do. Do those, then scan again.")
             ui.show_summary(screen, len(result.findings), [], [], 0, manual)
         if not result.findings:
             # Clean code: the big finish.
