@@ -237,6 +237,11 @@ def js_grow_leak(use: Node) -> Node:
             node = parent                    # "Error: " + err     err instanceof Error
         elif parent.type == "parenthesized_expression":
             node = parent
+        elif parent.type in ("as_expression", "satisfies_expression", "non_null_expression", "type_assertion"):
+            # TypeScript:  (e as Error).message   e!.message   (<Error>e).message
+            # Replacing only `e` gave  ("Something went wrong..." as Error).message, which
+            # shows nothing and stops a Next.js build (found in an AI-built login demo).
+            node = parent
         elif parent.type == "ternary_expression" and field(parent, "alternative") != node:
             # err instanceof Error ? err.message : "Unknown error"
             # The whole choice becomes the friendly message. (Replacing each part

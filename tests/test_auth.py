@@ -203,3 +203,11 @@ def test_deleting_with_an_owner_check_is_fine(tmp_path):
         "def cleanup():\n"
         '    db.execute("DELETE FROM sessions WHERE id = ?", (expired_id,))\n', encoding="utf-8")
     assert [f for f in engine.scan(tmp_path).findings if f.rule_id == "AUTH-002"] == []
+
+
+def test_helper_functions_in_an_app_with_no_logins_are_fine(tmp_path):
+    # ai-30-eccapp db.py (a Claude Code to-do app with no logins): task_id comes from other code.
+    (tmp_path / "db.py").write_text(
+        "def delete_task(db_path, task_id):\n    with get_connection(db_path) as conn:\n"
+        '        return conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,)).rowcount > 0\n', encoding="utf-8")
+    assert [f for f in engine.scan(tmp_path).findings if f.rule_id == "AUTH-002"] == []

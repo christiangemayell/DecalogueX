@@ -169,7 +169,10 @@ PLACEHOLDERS = [
                 re.IGNORECASE)),
     ("'Lorem ipsum' filler text", re.compile(r"\blorem ipsum\b", re.IGNORECASE)),
     ("a made-up 555 phone number", re.compile(r"\(?\b555\)?[ .-]\d{3,4}\b|\b555-01\d\d\b")),
-    ("a 'Your Company' style name", re.compile(r"\b(?:Your Company(?: Name)?|Company Name|Your Name Here|Your Business)\b")),
+    # Only real placeholders: "Effective Solutions for Your Business!" is a real sentence (ai-21).
+    ("a 'Your Company' style name", re.compile(r"\b(?:Your (?:Company|Business) Name|Company Name|Your Name Here)\b"
+                                               r"|(?:©|&copy;|\(c\))\s*(?:\d{4}\s*)?Your (?:Company|Business)\b"
+                                               r"|>\s*Your Company\s*<")),
     ("a placeholder street address", re.compile(r"\b(?:123|1234) (?:Main|Fake|Example) (?:St|Street|Ave|Avenue|Road|Rd)\b",
                                                 re.IGNORECASE)),
     ("a placeholder image", re.compile(r"(?:via\.placeholder\.com|placehold\.co|placehold\.it|placekitten\.com"

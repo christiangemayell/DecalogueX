@@ -41,8 +41,9 @@ NO_RLS_NOTE = ("Switch on Row Level Security for this table, then add rules for 
 OPEN_INSERT_NOTE = ("This rule lets anyone add rows. That's fine for something like a public form, but a "
                     "check such as  with check (auth.uid() = user_id)  stops people adding rows in someone "
                     "else's name.")
-OPEN_NOTE = ("This rule lets ANYONE, even visitors who aren't logged in, change these rows. Replace `true` with a "
-             "check such as  auth.uid() = user_id , so people can only change their own rows.")
+OPEN_NOTE = ("The rules for '{name}' let ANYONE, even visitors who aren't logged in, {allowed} its rows. In each "
+             "of those rules, replace `true` with a check such as  auth.uid() = user_id , so people can only "
+             "touch their own rows.")
 
 
 def sql_files_to_check(paths: list[Path]) -> list[Path]:
@@ -74,16 +75,35 @@ def check(paths: list[Path]) -> list[Finding]:
             findings.append(Finding("RLS-001", f"Database table '{name}' has no access rules", path, line,
                                     "Visitors can only read and change the rows they're allowed to.",
                                     Severity.CRITICAL, note=NO_RLS_NOTE.format(name=name)))
+    # Open rules: ONE card per table, not one per rule. A Bolt trading journal had
+    # 4 open rules on each of 9 tables, plus a combined copy of every migration,
+    # and got over 40 cards for what is really one problem per table.
+    open_tables: dict[str, dict] = {}  # table -> {"actions": set, "path": first file, "line": first line}
+    for path, text in texts.items():
         for match in OPEN_POLICY.finditer(text):
-            if re.search(r"(?i)\bto\s+service_role\b", match.group(0)):
+            rule = match.group(0)
+            if re.search(r"(?i)\bto\s+service_role\b", rule):
                 continue  # a rule for the server only
-            line = text.count("\n", 0, match.start()) + 1
-            if re.search(r"(?i)\bfor\s+insert\b", match.group(0)):
-                # Adding rows: sometimes meant (a public question form), so "worth a look".
-                findings.append(Finding("RLS-001", "Database rule lets anyone add rows", path, line,
-                                        "Visitors can't add rows pretending to be someone else.",
-                                        Severity.WARNING, note=OPEN_INSERT_NOTE))
-            else:
-                findings.append(Finding("RLS-001", "Database rule lets anyone change rows", path, line,
-                                        "Visitors can only change their own rows.", Severity.CRITICAL, note=OPEN_NOTE))
+            on = POLICY_TABLE.search(rule)
+            table = on.group("name") if on else "a table"
+            action = re.search(r"(?i)\bfor\s+(update|delete|insert|all)\b", rule).group(1).lower()
+            entry = open_tables.setdefault(table.lower(), {"name": table, "actions": set(), "path": path,
+                                                           "line": text.count("\n", 0, match.start()) + 1})
+            entry["actions"].add(action)
+    for entry in open_tables.values():
+        name, actions = entry["name"], entry["actions"]
+        if actions == {"insert"}:
+            # Only adding rows: sometimes meant (a public question form), so "worth a look".
+            findings.append(Finding("RLS-001", f"Anyone can add rows to '{name}'", entry["path"], entry["line"],
+                                    "Visitors can't add rows pretending to be someone else.",
+                                    Severity.WARNING, note=OPEN_INSERT_NOTE))
+            continue
+        allowed = "change, delete and add" if "all" in actions or {"update", "delete", "insert"} <= actions else \
+            " and ".join(sorted({"update": "change", "delete": "delete", "insert": "add"}[a] for a in actions))
+        findings.append(Finding("RLS-001", f"Anyone can {allowed} rows in '{name}'", entry["path"], entry["line"],
+                                "Visitors can only change their own rows.", Severity.CRITICAL,
+                                note=OPEN_NOTE.format(name=name, allowed=allowed)))
     return findings
+
+
+POLICY_TABLE = re.compile(r"(?is)\bon\s+" + TABLE)

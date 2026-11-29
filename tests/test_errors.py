@@ -172,3 +172,18 @@ def test_one_line_except_is_reported_not_rewritten(tmp_path):
     assert finding.fix is None
     fix(tmp_path)
     assert app.read_text(encoding="utf-8") == original
+
+
+def test_typescript_type_casts_are_replaced_whole(tmp_path):
+    # ai-35 (Next.js + Prisma login demo): only `e` was replaced inside (e as Error).message,
+    # giving ("Something went wrong..." as Error).message, which broke the build.
+    app = tmp_path / "pages" / "api" / "login.ts"
+    app.parent.mkdir(parents=True)
+    app.write_text("export default async function handler(req, res) {\n  try {\n    await login(req);\n"
+                   "  } catch (e) {\n    res.status(500).json({ message: (e as Error).message });\n"
+                   "    res.status(500).json({ error: e!.message });\n  }\n}\n", encoding="utf-8")
+    result = engine.scan(tmp_path)
+    engine.apply_fixes([f for f in result.findings if f.fix], result.root, result.fingerprints)
+    fixed = app.read_text(encoding="utf-8")
+    assert "as Error" not in fixed and "e!" not in fixed
+    assert fixed.count('"Something went wrong. Please try again."') == 2

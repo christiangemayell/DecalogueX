@@ -245,7 +245,7 @@ def changes_by_request_id(body: str, function: Node, family: str) -> tuple[str, 
         if direct:
             return "a record", direct.start()
     from_request = request_inputs(function, family)
-    for raw in RAW_SQL_CHANGE.finditer(body):
+    for raw in RAW_SQL_CHANGE.finditer(body) if is_web_route(function, family, body) else ():
         call_rest = body[raw.end():raw.end() + 200].split("\n\n")[0]
         if any(re.search(rf"\b{re.escape(name)}\b", call_rest) for name in from_request):
             return f"a row in '{raw.group('table')}'", raw.start()
@@ -258,6 +258,21 @@ def changes_by_request_id(body: str, function: Node, family: str) -> tuple[str, 
         if change:
             return f"'{lookup.group('var')}'", lookup.start()
     return None
+
+
+# A function a visitor can reach: @app.route(...), @router.delete(...), or code using req.params.
+ROUTE_DECORATOR = re.compile(r"@\w+(?:\.\w+)*\.(?:route|get|post|put|patch|delete|api_route)\s*\(")
+REQUEST_USE = re.compile(r"\breq\.(?:params|body|query)|\brequest\.(?:args|form|json|get_json|view_args|data)")
+
+
+def is_web_route(function: Node, family: str, body: str) -> bool:
+    """Is this a web route, rather than a helper? (A to-do app with no logins at all had
+    helper functions in db.py flagged: their task_id came from other code, not from visitors.)"""
+    if REQUEST_USE.search(body):
+        return True
+    outer = function.parent
+    return family == "python" and outer is not None and outer.type == "decorated_definition" \
+        and ROUTE_DECORATOR.search(text(outer)) is not None
 
 
 def request_inputs(function: Node, family: str) -> list[str]:

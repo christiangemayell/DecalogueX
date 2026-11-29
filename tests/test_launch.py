@@ -184,3 +184,10 @@ def test_checking_the_email_format_is_not_sending_it(tmp_path):
 def test_storybook_demos_are_not_the_live_site(tmp_path):
     write(tmp_path, "ContactsForm.story.vue", "«template»«p»hello@example.com«/p»«/template»\n")
     assert found(tmp_path, "LAUNCH-003") == []
+
+
+def test_a_real_sentence_with_your_business_is_not_a_placeholder(tmp_path):
+    # ai-21 (Lovable agency site): "Effective Solutions for Your Business!"
+    write(tmp_path, "About.tsx", "export const About = () =» «p»Effective Solutions for Your Business!«/p»;\n")
+    write(tmp_path, "Footer.tsx", "export const Footer = () =» «p»© 2025 Your Company. All rights reserved.«/p»;\n")
+    assert found(tmp_path, "LAUNCH-003") == ["Footer.tsx:1"]

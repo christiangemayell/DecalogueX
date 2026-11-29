@@ -237,3 +237,13 @@ def test_a_dummy_hash_for_even_login_timing_is_fine(tmp_path):
     write(tmp_path, "auth.go", "package web\n// failed logins take the same time either way\n"
                                'var dummyHash = func() []byte {\n\th, _ := bcrypt.GenerateFromPassword([]byte("x-dummy"), 10)\n\treturn h\n}()\n')
     assert rules(tmp_path, "SEC-006") == []
+
+
+def test_open_database_rules_are_one_card_per_table(tmp_path):
+    # A Bolt trading journal: 4 open rules on each table, plus a combined copy of every migration.
+    rules_sql = "".join(f'create policy "p{a}" on trades for {a} to anon using (true);\n'
+                        for a in ("update", "delete")) + 'create policy "pi" on trades for insert to anon with check (true);\n'
+    write(tmp_path, "supabase/migrations/1.sql", "alter table public.trades enable row level security;\n" + rules_sql)
+    write(tmp_path, "supabase/all_migrations_in_order.sql", rules_sql)
+    cards = [f for f in engine.scan(tmp_path).findings if f.rule_id == "RLS-001"]
+    assert len(cards) == 1 and cards[0].title == "Anyone can change, delete and add rows in 'trades'"
