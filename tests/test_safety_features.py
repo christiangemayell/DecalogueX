@@ -250,3 +250,23 @@ def test_early_access_notice_is_in_the_json_report(tmp_path, capsys):
     write(tmp_path, "app.py", "print('hi')\n")
     cli.main(["scan", str(tmp_path), "--json"])
     assert "free early access" in json.loads(capsys.readouterr().out)["notice"]
+
+
+def test_secure_connections_bring_their_own_trusted_list():
+    # A beta tester's Mac (Python from python.org, "Install Certificates" skipped)
+    # couldn't make any secure connection, so no stats ever arrived.
+    assert telemetry.secure_connection().cert_store_stats()["x509_ca"] > 50
+
+
+def test_the_status_check_explains_a_broken_connection(monkeypatch):
+    import urllib.request
+
+    def no_certificates(*args, **kwargs):
+        raise urllib.error.URLError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
+    monkeypatch.setattr(urllib.request, "urlopen", no_certificates)
+    assert "Install Certificates" in telemetry.check_connection()
+
+    def server_answers(*args, **kwargs):
+        raise urllib.error.HTTPError("https://x", 400, "Bad Request", {}, None)
+    monkeypatch.setattr(urllib.request, "urlopen", server_answers)
+    assert telemetry.check_connection() is None  # it answered, so the connection works

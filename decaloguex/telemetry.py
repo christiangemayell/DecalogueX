@@ -301,6 +301,45 @@ def write_to_log(payload: dict) -> None:
         pass  # a log that can't be written is no reason to crash
 
 
+def secure_connection():
+    """Settings for a secure (https) connection that work on every computer.
+
+    Python from python.org on a Mac has no list of trusted websites until
+    "Install Certificates.command" is run, and many people skip that step.
+    Then every connection fails, quietly, and a beta tester's stats never
+    arrived. certifi brings its own up-to-date list, so this always works.
+    The connection is still fully checked; nothing is switched off.
+    """
+    import ssl
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()  # certifi missing: use the computer's own list
+
+
+def check_connection() -> str | None:
+    """Can this computer reach the stats server? None if yes, else a plain reason.
+
+    Used by `decaloguex telemetry status`, so a beta tester who never shows
+    up can find out why. It sends nothing about the user: only the request
+    itself, which PostHog rejects as empty.
+    """
+    request = urllib.request.Request(POSTHOG_URL, data=b"{}", headers={"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(request, timeout=10, context=secure_connection()).close()
+        return None
+    except urllib.error.HTTPError:
+        return None  # the server answered (it rejects the empty request): the connection works
+    except Exception as error:
+        text = str(error)
+        if "CERTIFICATE_VERIFY_FAILED" in text:
+            return "this computer's Python can't check secure websites (on a Mac: run 'Install Certificates.command')"
+        if "timed out" in text.lower():
+            return "the stats server didn't answer in time (slow or blocked internet?)"
+        return f"couldn't connect ({type(error).__name__})"
+
+
 def _post(payload: dict) -> None:
     try:
         request = urllib.request.Request(
@@ -308,7 +347,7 @@ def _post(payload: dict) -> None:
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json", "User-Agent": f"decaloguex/{__version__}"},
         )
-        urllib.request.urlopen(request, timeout=SEND_SECONDS).close()
+        urllib.request.urlopen(request, timeout=SEND_SECONDS, context=secure_connection()).close()
     except Exception:
         pass  # no internet, PostHog down, anything: the user should never notice
 

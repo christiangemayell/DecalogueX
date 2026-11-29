@@ -45,6 +45,10 @@ dependencies = [
     "tree-sitter-ruby>=0.23",
     "tree-sitter-kotlin>=1.0",
     "tree-sitter-swift>=0.7",
+    # The list of trusted websites for secure connections. Python from
+    # python.org on a Mac has none until "Install Certificates.command" is
+    # run, so a beta tester's usage stats never arrived. This brings our own.
+    "certifi>=2024.2.2",
 ]
 
 [project.urls]

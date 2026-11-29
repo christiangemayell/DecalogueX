@@ -394,4 +394,12 @@ def run_telemetry(setting: str) -> int:
         telemetry.set_enabled(setting == "on")
     ui.show_telemetry_status(screen, telemetry.is_enabled(), telemetry.will_send(),
                              log=telemetry.log_file(), in_ci=telemetry.running_in_ci())
+    if setting == "status" and telemetry.will_send():
+        # Actually try the connection, so "stats are on but never arrive" can be explained.
+        problem = telemetry.check_connection()
+        if problem is None:
+            screen.say(f"  Connection to the stats server: {screen.mint('OK', bold=True)}")
+        else:
+            screen.say(f"  Connection to the stats server: {screen.coral('NOT WORKING', bold=True)}: {problem}")
+        screen.say()
     return 0
