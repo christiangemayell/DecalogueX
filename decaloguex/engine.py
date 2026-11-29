@@ -263,8 +263,10 @@ def is_worth_a_look(finding: Finding) -> bool:
         return False
     if finding.rule_id == "RLS-001" and finding.note == supabase.OPEN_INSERT_NOTE:
         return True  # "anyone can add rows" is sometimes meant
-    if finding.rule_id == "XSS-001" and finding.note == web.USER_CONTENT_NOTE:
-        return False  # HTML from what users write: a real, common hole
+    if finding.rule_id == "XSS-001" and finding.note in (web.USER_CONTENT_NOTE, web.AI_REPLY_NOTE):
+        return False  # HTML from what users write, or from an AI's reply: a real, common hole
+    if finding.rule_id == "AUTH-002" and "looks up a row in '" in finding.note:
+        return False  # hand-written SQL: the owner check would have to be in that very query
     if finding.rule_id in WORTH_A_LOOK_RULES:
         return True
     # An error sent with a status chosen while the app runs: maybe a deliberate 404.

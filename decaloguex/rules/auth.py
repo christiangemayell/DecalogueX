@@ -203,7 +203,10 @@ def missing_owner_checks(file: SourceFile) -> list[Finding]:
     seen = set()
     for function in file.nodes_of(*function_types):
         body = text(function)
-        if ASKER.search(body) or owner_checked_on_class(function):
+        # Python decorators sit just outside the function: @owner_required counts as a check.
+        decorated = function.parent if function.parent is not None and function.parent.type == "decorated_definition" else None
+        if ASKER.search(body) or (decorated is not None and ASKER.search(text(decorated))) \
+                or owner_checked_on_class(function):
             continue
         place = changes_by_request_id(body, function, family)
         if place is None:
@@ -213,9 +216,26 @@ def missing_owner_checks(file: SourceFile) -> list[Finding]:
         if line in seen:
             continue
         seen.add(line)
+        example = AUTH2_EXAMPLE[family]
+        if thing.startswith("a row in '"):  # hand-written SQL: show the SQL way to check the owner
+            example = SQL_EXAMPLE[family].format(table=thing[len("a row in '"):-1])
         findings.append(Finding("AUTH-002", AUTH2_TITLE, file.path, line, AUTH2_IMPACT, Severity.CRITICAL,
-                                note=AUTH2_NOTE.format(thing=thing, example=AUTH2_EXAMPLE[family])))
+                                note=AUTH2_NOTE.format(thing=thing, example=example)))
     return findings
+
+
+# Hand-written SQL that deletes or changes a row picked ONLY by its id:
+#     db.execute("DELETE FROM workouts WHERE id = ?", (workout_id,))
+# (A Windows beta test's Flask gym tracker: anyone logged in could delete
+# anyone's workouts.) "WHERE id = ? AND user_id = ?" doesn't match: that's
+# the owner check.
+RAW_SQL_CHANGE = re.compile(
+    r"""(?is)["'`]\s*(?:DELETE\s+FROM|UPDATE)\s+[`"\[]?(?P<table>\w+)[`"\]]?[^"'`]*?\bWHERE\s+(?:\w+\.)?[`"]?id[`"]?"""
+    r"""\s*=\s*(?:\?|%s|:\w+|\$\d+|@\w+)\s*;?\s*["'`]""")
+SQL_EXAMPLE = {
+    "python": 'db.execute("DELETE FROM {table} WHERE id = ? AND user_id = ?", (row_id, session["user_id"]))',
+    "js": 'db.run("DELETE FROM {table} WHERE id = ? AND user_id = ?", [req.params.id, req.user.id])',
+}
 
 
 def changes_by_request_id(body: str, function: Node, family: str) -> tuple[str, int] | None:
@@ -225,6 +245,10 @@ def changes_by_request_id(body: str, function: Node, family: str) -> tuple[str, 
         if direct:
             return "a record", direct.start()
     from_request = request_inputs(function, family)
+    for raw in RAW_SQL_CHANGE.finditer(body):
+        call_rest = body[raw.end():raw.end() + 200].split("\n\n")[0]
+        if any(re.search(rf"\b{re.escape(name)}\b", call_rest) for name in from_request):
+            return f"a row in '{raw.group('table')}'", raw.start()
     for lookup in LOOKUP.finditer(body):
         args = lookup.group("args")
         if not any(re.search(rf"\b{re.escape(name)}\b", args) for name in from_request):

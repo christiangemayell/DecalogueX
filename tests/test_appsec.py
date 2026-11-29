@@ -212,3 +212,28 @@ def test_analytics_and_chat_widget_tokens_are_public(tmp_path):
     # paynless .env.example
     write(tmp_path, ".env.example", "VITE_CHATWOOT_WEBSITE_TOKEN=\nVITE_MIXPANEL_PROJECT_TOKEN=\nVITE_SUPABASE_SERVICE_ROLE_KEY=\n")
     assert rules(tmp_path, "SEC-005") == [".env.example:3"]
+
+
+# --- SEC-006: an account's password typed into the code (Windows beta test) ---------------
+
+def test_passwords_typed_into_the_code(tmp_path):
+    write(tmp_path, "app.py", 'from werkzeug.security import generate_password_hash\n'
+                              'ADMIN = ("admin", generate_password_hash("admin123"))\n')
+    write(tmp_path, "createAdmin.js", "const bcrypt = require('bcrypt');\nconst hash = await bcrypt.hash('Passw0rd!', 10);\n")
+    write(tmp_path, "AdminSeeder.php", "<?php\nUser::create(['password' => Hash::make('secret123')]);\n")
+    write(tmp_path, "main.go", 'package main\nfunc seed() { bcrypt.GenerateFromPassword([]byte("letmein"), 10) }\n')
+    assert sorted(rules(tmp_path, "SEC-006")) == ["AdminSeeder.php:2", "app.py:2", "createAdmin.js:2", "main.go:2"]
+
+
+def test_hashing_what_the_user_typed_is_fine(tmp_path):
+    write(tmp_path, "app.py", "def signup(password):\n    return generate_password_hash(password)\n")
+    write(tmp_path, "auth.js", "const hash = await bcrypt.hash(req.body.password, 10);\n")
+    write(tmp_path, "database/factories/UserFactory.php", "<?php\nreturn ['password' => Hash::make('password')];\n")
+    assert rules(tmp_path, "SEC-006") == []
+
+
+def test_a_dummy_hash_for_even_login_timing_is_fine(tmp_path):
+    # ai-20-idlerthing internal/web/auth.go: a deliberate security trick, not an account.
+    write(tmp_path, "auth.go", "package web\n// failed logins take the same time either way\n"
+                               'var dummyHash = func() []byte {\n\th, _ := bcrypt.GenerateFromPassword([]byte("x-dummy"), 10)\n\treturn h\n}()\n')
+    assert rules(tmp_path, "SEC-006") == []

@@ -81,7 +81,7 @@ def check(root: Path, planned_files: set[Path]) -> list[Finding]:
     sensitive = find_sensitive_files(root, planned_files)
 
     if not gitignore.exists():
-        return [missing_gitignore_finding(gitignore, sensitive)]
+        return [missing_gitignore_finding(gitignore, sensitive, app_data_lines(root))]
 
     findings = []
     use_git = git_available(root)
@@ -138,7 +138,7 @@ def check(root: Path, planned_files: set[Path]) -> list[Finding]:
     return findings
 
 
-def missing_gitignore_finding(gitignore: Path, sensitive: list[str]) -> Finding:
+def missing_gitignore_finding(gitignore: Path, sensitive: list[str], app_data: list[str] = ()) -> Finding:
     """GIT-001 or GIT-003, for a project with no .gitignore at all."""
     if sensitive:
         rule_id, severity = "GIT-001", Severity.CRITICAL
@@ -151,6 +151,9 @@ def missing_gitignore_finding(gitignore: Path, sensitive: list[str]) -> Finding:
     # it doesn't cover (an id_rsa key, say).
     extra = [p for p in patterns_for(sensitive) if p not in BASELINE.splitlines()]
     new_text = BASELINE + "".join(p + "\n" for p in extra)
+    if app_data:
+        new_text += "\n# Your app's data: users' accounts and uploaded files (added by DecalogueX)\n"
+        new_text += "".join(line + "\n" for line in app_data)
     return Finding(
         rule_id, title, gitignore, 0,
         impact="Secret files like .env will never be uploaded by `git add .`.",
@@ -162,6 +165,49 @@ def missing_gitignore_finding(gitignore: Path, sensitive: list[str]) -> Finding:
 # ===========================================================================
 # FINDING SECRET FILES
 # ===========================================================================
+
+# A database file holds every user's account; an uploads folder holds the
+# pictures and files users sent. Neither belongs on GitHub. A Windows beta
+# test (a Flask gym tracker with gym.db and static/uploads) got a new
+# .gitignore that protected .env but would have uploaded both.
+DATABASE_FILES = ("*.db", "*.sqlite", "*.sqlite3")
+UPLOAD_FOLDERS = {"uploads", "upload", "user_uploads", "user-uploads"}
+USES_SQLITE = re.compile(r"\bsqlite3?\b|better-sqlite3|sqlite:", re.IGNORECASE)
+CODE_SUFFIXES = {".py", ".js", ".ts", ".mjs", ".cjs", ".rb", ".php", ".go"}
+UPLOAD_SETTING = re.compile(r"""(?i)upload\w*[^\n]{0,80}?["'](?:\./)?((?:[\w-]+/)*uploads?)/?["']""")
+
+
+def app_data_lines(root: Path) -> list[str]:
+    """.gitignore lines for the app's database files and upload folders, if it has any.
+
+    Only used when DecalogueX writes a NEW .gitignore. The database may not
+    exist yet (the app makes it on first run), so code that uses SQLite counts.
+    """
+    has_database, folders = False, []
+
+    def add_folder(folder: str) -> None:
+        folder = folder.strip("/") + "/"
+        if folder not in folders and not project.is_test_or_example(folder):
+            folders.append(folder)
+
+    for path in project.iter_files(root):
+        rel = path.relative_to(root)
+        if any(fnmatchcase(path.name.lower(), pattern) for pattern in DATABASE_FILES):
+            has_database = True
+        elif path.suffix.lower() in CODE_SUFFIXES and len(rel.parts) <= 3:
+            try:
+                source = path.read_text("utf-8", errors="replace") if path.stat().st_size < 200_000 else ""
+            except OSError:
+                source = ""
+            has_database = has_database or bool(USES_SQLITE.search(source))
+            for match in UPLOAD_SETTING.finditer(source):  # app.config["UPLOAD_FOLDER"] = ".../uploads"
+                add_folder(match.group(1))
+        for depth, part in enumerate(rel.parts[:-1]):
+            if part.lower() in UPLOAD_FOLDERS:
+                add_folder("/".join(rel.parts[:depth + 1]))
+                break
+    return (list(DATABASE_FILES) if has_database else []) + folders
+
 
 def is_sensitive(name: str) -> bool:
     if name in TEMPLATE_FILES or is_template_name(name):

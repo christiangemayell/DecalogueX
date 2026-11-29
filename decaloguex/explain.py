@@ -37,9 +37,15 @@ EXPLANATIONS = {
         "I'll lock it away in a private file that never leaves your computer.",
     ),
     "SEC-002": Explanation(
-        "🔑", "Password written in your code",
-        "A password is typed right into your code, where anyone reading it can see it.",
+        "🔑", "Password or secret written in your code",
+        "A password or secret key is typed right into your code, where anyone reading it can see it.",
         "I'll lock it away in a private file that never leaves your computer.",
+    ),
+    "SEC-006": Explanation(
+        "🔐", "A login password is written into your code",
+        "This creates an account with a password typed right into the code, so anyone who sees the code can "
+        "log in with it, sometimes as the admin.",
+        "I'll tell you how to set the password safely.",
     ),
     "SEC-003": Explanation(
         "🔑", "Master key left in your code",

@@ -128,3 +128,20 @@ def test_tracked_env_with_only_public_settings_is_left_alone(tmp_path):
     (tmp_path / ".env").write_text("PB_BACKEND_URL=http://127.0.0.1:8090\n", encoding="utf-8")
     subprocess.run(["git", "add", ".env", ".gitignore"], cwd=tmp_path, check=True)
     assert [f for f in engine.scan(tmp_path).findings if f.rule_id.startswith("GIT")] == []
+
+
+def test_a_new_gitignore_protects_the_apps_database_and_uploads(tmp_path):
+    # Windows beta test (Flask gym tracker): the new .gitignore protected .env
+    # but would have uploaded gym.db (every user's account) and users' pictures.
+    (tmp_path / "app.py").write_text(
+        'import sqlite3\nimport os\nDATABASE = "gym.db"\n'
+        'UPLOAD_FOLDER = os.path.join(root, "static", "uploads")\n', encoding="utf-8")
+    [finding] = [f for f in engine.scan(tmp_path).findings if f.rule_id == "GIT-003"]
+    written = finding.fix.appends[0].text
+    assert "*.db" in written and "*.sqlite3" in written and "uploads/" in written
+
+
+def test_a_plain_website_gets_no_database_lines(tmp_path):
+    (tmp_path / "index.html").write_text("<h1>Hi</h1>\n", encoding="utf-8")
+    [finding] = [f for f in engine.scan(tmp_path).findings if f.rule_id == "GIT-003"]
+    assert "*.db" not in finding.fix.appends[0].text

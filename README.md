@@ -390,6 +390,7 @@ Each problem in the report has an ID, so you can look it up here.
 | HASH-001 | Passwords scrambled with MD5 or SHA-1 (reported only) |
 | CSRF-001 | Protection against fake form submissions switched off (reported only) |
 | SEC-005 | A secret with a public name (`NEXT_PUBLIC_`, `VITE_`...), so it's built into the page (reported only) |
+| SEC-006 | An account's password typed into the code, like `generate_password_hash("admin123")` (reported only) |
 | JWT-001 | Login tokens accepted without checking their signature (reported only) |
 | UPLOAD-001 | Uploaded files saved without checking them (reported only, worth a look) |
 | RAND-001 | Guessable random numbers used for codes or tokens (reported only) |

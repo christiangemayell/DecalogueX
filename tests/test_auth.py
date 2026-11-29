@@ -180,3 +180,26 @@ class ArticleViewSet(viewsets.ModelViewSet):
         serializer.save()
 """)
     assert len(auth2(tmp_path)) == 1
+
+
+# --- AUTH-002 with hand-written SQL (Windows beta test, Flask gym tracker) ----------------
+
+def test_deleting_a_row_by_id_alone_is_caught_and_shown(tmp_path):
+    (tmp_path / "app.py").write_text(
+        "@app.route('/workout/<int:workout_id>/delete', methods=['POST'])\n@login_required\n"
+        "def delete_workout(workout_id):\n    db = get_db()\n"
+        '    db.execute("DELETE FROM workouts WHERE id = ?", (workout_id,))\n    db.commit()\n', encoding="utf-8")
+    [finding] = [f for f in engine.scan(tmp_path).findings if f.rule_id == "AUTH-002"]
+    assert finding.line == 5 and not engine.is_worth_a_look(finding)
+    assert "DELETE FROM workouts WHERE id = ? AND user_id = ?" in finding.note
+
+
+def test_deleting_with_an_owner_check_is_fine(tmp_path):
+    (tmp_path / "app.py").write_text(
+        "def delete_workout(workout_id):\n"
+        '    db.execute("DELETE FROM workouts WHERE id = ? AND user_id = ?", (workout_id, session["user_id"]))\n'
+        "@owner_required\ndef delete_note(note_id):\n"
+        '    db.execute("DELETE FROM notes WHERE id = ?", (note_id,))\n'
+        "def cleanup():\n"
+        '    db.execute("DELETE FROM sessions WHERE id = ?", (expired_id,))\n', encoding="utf-8")
+    assert [f for f in engine.scan(tmp_path).findings if f.rule_id == "AUTH-002"] == []

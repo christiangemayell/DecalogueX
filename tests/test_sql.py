@@ -110,7 +110,19 @@ def test_column_name_from_a_variable_is_reported_not_rewritten(tmp_path):
           'const mysql = require("mysql2");\n'
           "db.query(`SELECT * FROM users ORDER BY ${req.query.sort}`);\n")
     [finding] = sql_findings(tmp_path)
-    assert finding.fix is None and "allowed names" in finding.note
+    assert finding.fix is None and "only allow a few names you choose" in finding.note
+    assert "'req.query.sort' decides how the results are sorted" in finding.note
+
+
+def test_sort_column_after_a_placeholder_gets_the_clear_advice(tmp_path):
+    # Windows beta test (gym tracker): the query already had a ? before ORDER BY {sort},
+    # and the card only said "mixes placeholders with variables. Finish it by hand."
+    write(tmp_path, "app.py",
+          "import sqlite3\nfrom flask import request\n\ndef dashboard(db, uid):\n"
+          '    sort = request.args.get("sort", "date")\n'
+          '    return db.execute(f"SELECT * FROM workouts WHERE user_id = ? ORDER BY {sort} DESC", (uid,))\n')
+    [finding] = sql_findings(tmp_path)
+    assert finding.fix is None and "'sort' decides how the results are sorted" in finding.note
 
 
 def test_value_inside_a_like_pattern_is_reported_not_rewritten(tmp_path):
@@ -194,3 +206,15 @@ def test_python_sqlalchemy_text_is_reported(tmp_path):
           'session.execute(text(f"SELECT * FROM t WHERE id = {uid}"))\n')
     [finding] = sql_findings(tmp_path)
     assert finding.fix is None
+
+
+def test_a_piece_of_sql_built_by_the_code_gets_its_own_advice():
+    # Forem analytics_service.rb (Ruby): engaged_users_sql is SQL the code built,
+    # not a column name from the web address, so it gets different advice.
+    from decaloguex.rules.sql import name_from_variable
+    note = name_from_variable(None, "SELECT * FROM follows WHERE follower_id IN (")
+    assert "decides a column or table name" in note
+    import types
+    piece = types.SimpleNamespace(text=b"engaged_users_sql")
+    note = name_from_variable(piece, "SELECT * FROM follows WHERE follower_id IN (")
+    assert "piece of SQL pasted into the query" in note

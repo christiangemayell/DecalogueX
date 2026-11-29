@@ -616,6 +616,35 @@ QUOTED_PART = ("A variable is only part of a quoted SQL string (like '%${x}%'). 
                "Build that value in code first, then pass it as a placeholder.")
 
 
+SORTING = re.compile(r"(?i)\b(?:ORDER|GROUP)\s+BY\b[^;]*$")
+
+
+def name_from_variable(expr: Node | None, sql_so_far: str) -> str:
+    """Plain advice for a variable used as a column or table name, where a placeholder can't go."""
+    name = text(expr).strip() or "this value"
+    if len(name) > 30:
+        name = "this value"
+    if SQL_PIECE.search(name) or name.lower().endswith("sql"):
+        # Forem's engaged_users_sql: a piece of SQL the code built, not something from the web address.
+        return (f"'{name}' is a piece of SQL pasted into the query. That's only safe if your own code wrote "
+                f"every part of it. If any part comes from a form or the web address, use placeholders (?) "
+                f"for those values instead.")
+    where = "how the results are sorted" if SORTING.search(sql_so_far) else "a column or table name"
+    return (f"'{name}' decides {where}, and it can come from the web address or a form, so a visitor "
+            f"could put their own database command there. A placeholder (?) can't hold a name, so only "
+            f"allow a few names you choose: if '{name}' isn't one of them (for example \"date\" or "
+            f"\"name\"), use a safe default instead.")
+
+
+def next_variable_is_a_name(parts: list[Part], index: int, sql_so_far: str) -> str | None:
+    """If the next variable in the query sits where a name goes (ORDER BY ...), the advice for that."""
+    for later in parts[index + 1:]:
+        if later.expr is not None:
+            return None if is_value_position(sql_so_far) else name_from_variable(later.expr, sql_so_far)
+        sql_so_far += later.text or ""
+    return None
+
+
 def is_value_position(sql_so_far: str) -> bool:
     before = sql_so_far.rstrip()
     return bool(VALUE_BEFORE.search(before) or BETWEEN_AND.search(before) or VALUES_LIST.search(before))
@@ -644,7 +673,14 @@ def parameterize(parts: list[Part], style: str) -> tuple[str, list[Node]]:
         if part.text is not None:
             piece = texts[index]
             if (style == "?" and "?" in piece) or (style == "$n" and re.search(r"\$\d", piece)):
-                raise CannotFix("The query already mixes placeholders with variables. Finish it by hand.")
+                # Say the MOST useful thing: a beta tester's ORDER BY {sort} got only
+                # "mixes placeholders... finish it by hand", which meant nothing to them.
+                name_spot = next_variable_is_a_name(parts, index, sql + piece)
+                if name_spot:
+                    raise CannotFix(name_spot)
+                raise CannotFix("This query uses placeholders (?) for some values but pastes others straight "
+                                "in. Change the pasted ones into placeholders too, and pass their values "
+                                "alongside the others.")
             # With %s placeholders, a real % must be written %% (psycopg2's rule).
             sql += piece.replace("%", "%%") if style == "%s" else piece
             continue
@@ -675,8 +711,7 @@ def parameterize(parts: list[Part], style: str) -> tuple[str, list[Node]]:
             raise CannotFix("This value is really a piece of SQL chosen by the code, not a plain value. "
                             "Rewrite the query with placeholders by hand.")
         if not is_value_position(sql):
-            raise CannotFix("A table or column name comes from a variable. Placeholders can't hold names, "
-                            "so check the name against a fixed list of allowed names.")
+            raise CannotFix(name_from_variable(part.expr, sql))
         if following[:1].isalnum() or following[:1] in ("_", "."):
             raise CannotFix("A variable is glued to other SQL text. Rewrite it by hand.")
 

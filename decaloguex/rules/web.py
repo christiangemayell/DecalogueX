@@ -358,6 +358,8 @@ def search(path: Path, source: bytes, kinds: set[str], comments: list[tuple[int,
                 note = RAILS_JSON_NOTE
             elif item.rule == "XSS-001" and USER_CONTENT.search(line_text):
                 note = USER_CONTENT_NOTE
+            elif item.rule == "XSS-001" and FILLED_IN.search(line_text) and AI_CHAT_PAGE.search(source):
+                note = AI_REPLY_NOTE
             findings.append(Finding(item.rule, TITLES[item.rule], path, line, IMPACT[item.rule],
                                     SEVERITY.get(item.rule, Severity.WARNING), note=note))
     return findings
@@ -402,6 +404,19 @@ USER_CONTENT = re.compile(
     rb"(?:content|body|text|html|bio|message|description|comment)\b|\bprofile\.bio\b")
 USER_CONTENT_NOTE = ("This shows what a user wrote as raw HTML, so any user can post a script that runs in "
                      "everyone else's browser. Show it as plain text, or clean it first with DOMPurify.")
+# A page that gets replies from an AI chat... (Windows beta test: a gym app's
+# "AI coach" put data.reply into the page with innerHTML += `...${text}...`)
+AI_CHAT_PAGE = re.compile(
+    rb"""fetch\(\s*[`'"][^`'"]*(?:chat|/ai\b|/ask|assistant|completion|generate|coach|gpt|llm)"""
+    rb"""|\b(?:data|res|json|response|result|body)\??\.(?:reply|answer|completion|choices)\b""", re.IGNORECASE)
+# ...and the message is GLUED INTO HTML: `<div>${text}</div>` or '<b>' + text.
+# (Plain `el.innerHTML = content` isn't counted: that's often HTML the server
+# already cleaned, as Forem does with the AI's reply.)
+FILLED_IN = re.compile(rb"<[^`'\"]*\$\{|[`'\"]\s*\+\s*[A-Za-z_$][\w$.]*\s*\+\s*[`'\"]")
+AI_REPLY_NOTE = ("This puts a chat message, including the AI's reply, into the page as raw HTML. AI replies "
+                 "can be steered by what people type, so someone could make the AI answer with a script that "
+                 "runs in your visitors' browsers. Show messages as plain text (textContent), or clean them "
+                 "first with DOMPurify.")
 RAILS_JSON_NOTE = ("Rails' to_json normally makes this safe, but this app has switched that off "
                    "(escape_html_entities_in_json = false). Switch it back on, or use json_escape(...).")
 # An app that switches Rails' JSON safety off.

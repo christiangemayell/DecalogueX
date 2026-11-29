@@ -86,7 +86,7 @@ def test_report_uses_plain_words(tmp_path, capsys):
     write(tmp_path, "app.py", TWO_PROBLEMS)
     run_scan(tmp_path, dry_run=True)
     shown = capsys.readouterr().out
-    assert "Password written in your code" in shown
+    assert "Password or secret written in your code" in shown
     assert "hunter2" not in shown  # the secret itself is never printed
 
 

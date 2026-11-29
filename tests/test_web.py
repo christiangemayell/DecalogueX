@@ -156,3 +156,32 @@ def test_web_rules_are_skipped_in_test_files(tmp_path):
     write(tmp_path, "tests/test_api.py", 'requests.get(url, verify=False)\n')
     write(tmp_path, "src/app.spec.js", "app.use(cors());\n")
     assert rules(tmp_path, "TLS") == [] and rules(tmp_path, "CORS") == []
+
+
+def test_ai_chat_replies_put_into_the_page_as_html_are_shown(tmp_path):
+    # Windows beta test (gym tracker "AI coach"): data.reply went into innerHTML
+    # through a helper, and the card was hidden as "worth a look".
+    (tmp_path / "chat.js").write_text(
+        "function addMessage(who, text) {\n  messages.innerHTML += `<div>${who}: ${text}</div>`;\n}\n"
+        "async function send(q) {\n  const res = await fetch('/api/chat', { method: 'POST', body: q });\n"
+        "  const data = await res.json();\n  addMessage('coach', data.reply);\n}\n", encoding="utf-8")
+    [finding] = [f for f in engine.scan(tmp_path).findings if f.rule_id == "XSS-001"]
+    assert not engine.is_worth_a_look(finding) and "AI's reply" in finding.note
+
+
+def test_fixed_html_on_a_chat_page_is_still_only_worth_a_look_or_nothing(tmp_path):
+    (tmp_path / "chat.js").write_text(
+        "async function send(q) {\n  const res = await fetch('/api/chat');\n"
+        "  icon.innerHTML = '<svg><path d=\"M0 0\"/></svg>';\n}\n", encoding="utf-8")
+    assert [f for f in engine.scan(tmp_path).findings
+            if f.rule_id == "XSS-001" and not engine.is_worth_a_look(f)] == []
+
+
+def test_prepared_html_from_the_server_is_not_shown_by_default(tmp_path):
+    # Forem _chat_interface.html.erb: the AI's reply is turned into clean HTML on the server first.
+    (tmp_path / "chat.js").write_text(
+        "function appendMessage(role, content, isHtml) {\n  if (isHtml) { msgDiv.innerHTML = content; }\n}\n"
+        "fetch('/ai_chats', { method: 'POST' }).then(r => r.json()).then(data => appendMessage('ai', data.message, true));\n",
+        encoding="utf-8")
+    assert [f for f in engine.scan(tmp_path).findings
+            if f.rule_id == "XSS-001" and not engine.is_worth_a_look(f)] == []

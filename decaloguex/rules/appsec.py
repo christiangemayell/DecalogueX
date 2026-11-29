@@ -273,7 +273,40 @@ def check(file: SourceFile, comments: list[tuple[int, int]], runs_on_server: boo
         match = AI_CALL.search(source)
         if match:
             add("AI-003", match.start(), AI3_NOTE, Severity.WARNING)
+
+    # SEC-006: an account's password typed into the code
+    if not TEST_DATA_FOLDER.search(file.path.as_posix()):
+        for match in PASSWORD_TYPED_IN.finditer(source):
+            nearby = source[max(0, match.start() - 300):match.end()]
+            if DECOY.search(nearby):
+                continue  # a dummy hash so failed logins take the same time: a security trick, not an account
+            add("SEC-006", match.start(), SEC6_NOTE)
     return findings
+
+
+# ---------------------------------------------------------------------------
+# SEC-006: an account's password typed into the code
+# ---------------------------------------------------------------------------
+# A Windows beta test (Flask gym tracker) made its admin account with
+#     generate_password_hash("admin123")
+# and the README even printed it. Anyone who reads the code can log in as admin.
+# Any password-scrambling call given a typed-in password counts, in every language.
+PASSWORD_TYPED_IN = re.compile(
+    r"""(?<![\w.])(?:[\w.]*\.)?(?:generate_password_hash|make_password|hashpw|hash_password|password_hash"""
+    r"""|HashPassword|GenerateFromPassword|bcrypt|hashSync|Hash::make|passwordEncoder\.encode|encoder\.encode"""
+    r"""|Password\.create|argon2\.hash|bcrypt\.hash|\w*[Cc]ontext\.hash)"""
+    r"""\s*\(\s*(?:\w+\s*,\s*)?(?:\[\]byte\(\s*)?b?["'](?P<password>[^"'\n]{3,64})["']""")
+# ai-20-idlerthing: bcrypt.GenerateFromPassword([]byte("idlerthing-dummy")) makes
+# failed logins take the same time whether or not the account exists.
+DECOY = re.compile(r"(?i)dummy|decoy|constant.?time|timing")
+# Test data on purpose: Laravel factories, fixtures.
+TEST_DATA_FOLDER = re.compile(r"(?i)/(?:factories|factory|fixtures?)/")
+SEC6_NOTE = ("This sets an account's password right in the code, so anyone who reads the code (or a copy "
+             "on GitHub) can log in with it, admin included. Read it from .env instead (for example "
+             "ADMIN_PASSWORD), or have the first admin choose their own password. If this site is already "
+             "live, change that account's password now.")
+TITLES["SEC-006"] = "An account's password is written into the code"
+IMPACT["SEC-006"] = "Nobody can log in just by reading your code."
 
 
 def function_texts(file: SourceFile, source: str) -> list[tuple[int, str]]:
