@@ -15,6 +15,9 @@ The rules package: one module per kind of problem.
     gitignore.py        .gitignore Hardener               GIT-001..003
     config_files.py     secrets in .yml/.json/... files    SEC-001..003
 
+  Web pages and components:
+    launch.py           Ready to go live?                 LAUNCH-001..005
+
   common.py             helpers shared by the rules above (not a rule itself)
 
 Each rule exposes a check(...) function that returns a list of Findings and

@@ -32,7 +32,7 @@ from pathlib import Path
 from decaloguex import languages, project
 from decaloguex.blindspots import MAX_FILE_SIZE, BlindSpots, unsupported_language
 from decaloguex.models import AppendEdit, Finding, TextEdit
-from decaloguex.rules import appsec, async_, auth, config_files, injection, supabase, errors, fallbacks, gitignore, other_languages, secrets, sql, web
+from decaloguex.rules import appsec, async_, auth, config_files, injection, launch, supabase, errors, fallbacks, gitignore, other_languages, secrets, sql, web
 from decaloguex.undo import Backup, fingerprint
 
 
@@ -92,6 +92,9 @@ def scan(target: Path, on_progress: Callable[[int, int, Path], None] | None = No
         # These have no code tree: they're read as plain text, line by line.
         if path in template_files:
             found = safely(result, root, path, "web", lambda: web.check_text_file(path, "template"))
+            if not project.is_test_or_example(relative(root, path)):
+                found += safely(result, root, path, "launch", lambda: launch.check_text(
+                    path, path.read_text(encoding="utf-8", errors="replace")))
         else:
             found = safely(result, root, path, "config", lambda: config_files.check(path))
             found += safely(result, root, path, "web", lambda: web.check_text_file(path, "settings"))
@@ -147,6 +150,13 @@ def scan(target: Path, on_progress: Callable[[int, int, Path], None] | None = No
     return result
 
 
+def launch_check(file) -> list[Finding]:
+    """The launch checks for one page file; its JavaScript functions feed the form check."""
+    text = file.source.decode("utf-8", errors="replace")
+    functions = appsec.function_texts(file, text) if file.lang.family == "js" else None
+    return launch.check_text(file.path, text, functions)
+
+
 def check_code_file(result: ScanResult, root: Path, path: Path, planner, info) -> None:
     """Read and parse one code file ONCE, then hand it to every rule that applies."""
     try:
@@ -193,6 +203,9 @@ def check_code_file(result: ScanResult, root: Path, path: Path, planner, info) -
     rules["injection"] = lambda: injection.check(file, web.comment_ranges(file), on_server)
     # Public-named secrets, unchecked login tokens, uploads, weak random numbers, AI mistakes.
     rules["appsec"] = lambda: appsec.check(file, web.comment_ranges(file), on_server)
+    # Is the site ready to go live? Fake forms, dead links, placeholders (see rules/launch.py).
+    if launch.is_page_file(path):
+        rules["launch"] = lambda: launch_check(file)
     if is_test:
         # Only real key formats are kept from test files (see only_real_keys), so
         # only the rules that find keys need to run. Big projects have thousands of
@@ -242,7 +255,7 @@ REVIEWED_FOR = {
 # (A finding with an automatic fix is always "sure": DecalogueX only fixes
 # what it's certain about.)
 
-WORTH_A_LOOK_RULES = {"XSS-001", "REDIRECT-001", "CSRF-001", "AUTH-002", "UPLOAD-001", "AI-003"}
+WORTH_A_LOOK_RULES = {"XSS-001", "REDIRECT-001", "CSRF-001", "AUTH-002", "UPLOAD-001", "AI-003", "LAUNCH-005"}
 
 
 def is_worth_a_look(finding: Finding) -> bool:

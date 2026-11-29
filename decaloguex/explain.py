@@ -280,6 +280,36 @@ EXPLANATIONS = {
         "If this background job fails, the error is quietly thrown away, so you'd never know something broke.",
         "I'll tell you how to catch and show the error.",
     ),
+    # --- Ready to go live? (rules/launch.py) --------------------------------
+    "LAUNCH-001": Explanation(
+        "📭", "Your form doesn't send anything",
+        "When someone fills in this form, it says thank you, but their message goes nowhere, so you'll "
+        "never see it and they'll think you ignored them.",
+        "I'll tell you how to connect it so messages actually reach you.",
+    ),
+    "LAUNCH-002": Explanation(
+        "🔗", "Important links go nowhere",
+        "Links like Privacy Policy, Terms or your social pages don't lead anywhere yet, so the site looks "
+        "unfinished.",
+        "I'll tell you which links to fill in.",
+    ),
+    "LAUNCH-003": Explanation(
+        "🧩", "Placeholder content left on your site",
+        "Your page still has made-up filler, like a fake email address or 'Lorem ipsum', that visitors will see.",
+        "I'll tell you what to replace.",
+    ),
+    "LAUNCH-004": Explanation(
+        "🐢", "A try-it-out tool is running your styles",
+        "Your page loads Tailwind from a server its makers say is only for trying things out, which makes "
+        "your site slower and can change without warning.",
+        "I'll tell you how to set it up properly.",
+    ),
+    "LAUNCH-005": Explanation(
+        "🏷️", "Claims your visitors will believe",
+        "Your page shows things like certifications, statistics or customer quotes. If an AI made them up, "
+        "publishing them is misleading advertising.",
+        "I'll point them out so you can check each one is true.",
+    ),
 }
 
 # Used if a new rule is added without an explanation here yet.

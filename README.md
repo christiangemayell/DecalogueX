@@ -397,6 +397,11 @@ Each problem in the report has an ID, so you can look it up here.
 | AI-002 | What the AI wrote put into a page, a query or eval() (reported only) |
 | AI-003 | AI features with no rate limit anywhere in the project (reported only, worth a look) |
 | RLS-001 | A Supabase table with no access rules, or a rule letting anyone change rows (reported only) |
+| LAUNCH-001 | A form that says "thank you" but never sends the message anywhere (reported only) |
+| LAUNCH-002 | Privacy, Terms or social links that go nowhere (reported only) |
+| LAUNCH-003 | Placeholder content visitors will see: fake emails, "Lorem ipsum", 555 numbers (reported only) |
+| LAUNCH-004 | Tailwind's try-it-out script (`cdn.tailwindcss.com`) on a live site (reported only) |
+| LAUNCH-005 | Certifications, statistics or quotes only you can confirm are true (reported only, worth a look) |
 
 </details>
 

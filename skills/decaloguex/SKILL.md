@@ -20,7 +20,7 @@ If `decaloguex` is installed with pip, `decaloguex scan . --json` works too.
 
 The JSON report lists every finding with:
 
-- `rule`: e.g. `SEC-001` (secret), `SQL-001` (SQL injection), `ERR-001` (error leak), `ASYNC-001` (crash risk), `DEBUG-001` (debug mode on), `XSS-001` (raw HTML), `CORS-001` (any site allowed), `TLS-001` (certificate check off), `MASS-001` (whole form saved)
+- `rule`: e.g. `SEC-001` (secret), `SQL-001` (SQL injection), `ERR-001` (error leak), `ASYNC-001` (crash risk), `DEBUG-001` (debug mode on), `XSS-001` (raw HTML), `CORS-001` (any site allowed), `TLS-001` (certificate check off), `MASS-001` (whole form saved), `LAUNCH-001`..`005` (not ready to go live: a form that sends nothing, dead links, placeholder content)
 - `file` and `line`: where it is
 - `explanation`: what's wrong, in plain words
 - `status`:
