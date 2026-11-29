@@ -139,10 +139,16 @@ def find_root(target: Path) -> Path:
     scanned is treated as the root.
     """
     start = target if target.is_dir() else target.parent
+    try:
+        home = Path.home().resolve()
+    except (OSError, RuntimeError):
+        home = None
     # [start, *start.parents] builds a list: start, then each parent folder up
     # to the drive root. The * "unpacks" one sequence into another, like
     # Java's Stream.concat(Stream.of(start), parents.stream()).
     for folder in [start, *start.parents]:
+        if home is not None and folder != start and (folder == home or folder in home.parents):
+            break  # a Git setup in the home folder isn't a project: don't make all of home the "project"
         if (folder / ".git").exists():  # the / operator joins paths: folder/".git"
             return folder
     return start

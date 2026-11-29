@@ -125,10 +125,37 @@ def run_scan(
         screen.cursor(True)  # never leave the cursor hidden
 
 
+def whole_computer_folder(target: Path) -> bool:
+    """Is this someone's whole home folder, or a whole drive, rather than a project?
+
+    A new terminal window opens in the home folder, so "scan" with no
+    location (a beta tester pressed Enter before dragging a file in)
+    scanned every file the person had. That's slow, and "fix all" could
+    then change files that belong to no project. So these are refused.
+    """
+    try:
+        place = target.resolve()
+        home = Path.home().resolve()
+    except (OSError, RuntimeError):
+        return False
+    is_drive = place.parent == place                      # "/" or "C:\"
+    holds_home = place == home or place in home.parents   # home itself, "/Users", ...
+    return is_drive or holds_home
+
+
+WHOLE_COMPUTER_MESSAGE = ("That's your whole {what}, not a project, so I won't scan it.\n"
+                          "Type the scan command, press the spacebar, then drag your project folder in.")
+
+
 def _run(screen: ui.Screen, target: Path, assume_yes: bool, dry_run: bool, ask: ui.Ask,
          show_all: bool = False) -> int:
     if not target.exists():
         screen.say(screen.coral(f"  I can't find {target}. Check the spelling and try again."))
+        return 2
+    if whole_computer_folder(target):
+        what = "drive" if target.resolve().parent == target.resolve() else "home folder"
+        for line in WHOLE_COMPUTER_MESSAGE.format(what=what).splitlines():
+            screen.say(screen.coral("  " + line))
         return 2
 
     # 1 and 2: start-up, then scan with a live progress bar.
@@ -249,6 +276,10 @@ def run_json(target: Path, assume_yes: bool = False, show_all: bool = False) -> 
     """
     if not target.exists():
         print(json.dumps({"error": f"path not found: {target}"}))
+        return 2
+    if whole_computer_folder(target):
+        print(json.dumps({"error": "this is a whole home folder or drive, not a project; "
+                                   "run the scan inside the project's folder"}))
         return 2
     result = engine.scan(target)
     blindspots.save(result.root, result.blind_spots)

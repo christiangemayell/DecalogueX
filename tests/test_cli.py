@@ -172,3 +172,47 @@ def test_a_dragged_location_glued_onto_the_command_still_works():
     assert cli.split_glued_command(["scan", "/Users/me/app"]) == ["scan", "/Users/me/app"]
     assert cli.split_glued_command(["telemetry", "off"]) == ["telemetry", "off"]
     assert cli.split_glued_command([]) == []
+
+
+def test_a_whole_home_folder_or_drive_is_not_scanned(monkeypatch, tmp_path, capsys):
+    # A beta tester pressed Enter before dragging a file in, so "scan" ran in
+    # the home folder that a new terminal opens in, and checked every file.
+    home = tmp_path / "me"
+    (home / "project").mkdir(parents=True)
+    monkeypatch.setattr(Path, "home", lambda: home)
+    assert cli.whole_computer_folder(home)
+    assert cli.whole_computer_folder(tmp_path)                    # the folder holding home
+    assert cli.whole_computer_folder(Path(home.anchor))           # the whole drive
+    assert not cli.whole_computer_folder(home / "project")        # a real project is fine
+    assert run_scan(home, no_color=True, no_animation=True) == 2
+    assert "whole home folder" in capsys.readouterr().out
+
+
+def test_one_loose_file_does_not_walk_its_whole_folder(monkeypatch, tmp_path):
+    # A beta tester scanned Downloads/index.html: the .gitignore check then
+    # went through every file in Downloads (and took ~40 seconds).
+    from decaloguex import engine, project
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    page = downloads / "index.html"
+    page.write_text("<html><script>const x = 1;</script></html>\n", encoding="utf-8")
+    walked = []
+    real_walk = project.iter_files
+    monkeypatch.setattr(project, "iter_files", lambda root: walked.append(root) or real_walk(root))
+    result = engine.scan(page)
+    assert walked == []                                  # nothing else was looked through
+    assert result.files_checked == 1
+    assert not any(f.rule_id.startswith("GIT") for f in result.findings)
+    assert not (downloads / ".gitignore").exists()
+
+
+def test_a_git_setup_in_the_home_folder_is_not_the_project(monkeypatch, tmp_path):
+    from decaloguex import project
+    home = tmp_path / "me"
+    (home / ".git").mkdir(parents=True)
+    (home / "Downloads").mkdir()
+    monkeypatch.setattr(Path, "home", lambda: home)
+    assert project.find_root(home / "Downloads") == home / "Downloads"
+    (home / "app" / ".git").mkdir(parents=True)          # a real project inside home still works
+    (home / "app" / "src").mkdir()
+    assert project.find_root(home / "app" / "src") == home / "app"

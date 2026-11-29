@@ -132,8 +132,14 @@ def scan(target: Path, on_progress: Callable[[int, int, Path], None] | None = No
 
     # The .gitignore rule looks at the whole project. It's told about files
     # the fixes above would CREATE (the .env), so they get protected too.
-    planned = {append.path for f in result.findings if f.fix for append in f.fix.appends}
-    result.findings += safely(result, root, root / ".gitignore", "gitignore", lambda: gitignore.check(root, planned))
+    # A single loose file (say index.html in Downloads, not in a Git project)
+    # isn't uploaded anywhere, and its "project" would be the whole folder it
+    # sits in: walking all of Downloads took a beta tester ~40 seconds.
+    loose_file = target.is_file() and not (root / ".git").exists()
+    if not loose_file:
+        planned = {append.path for f in result.findings if f.fix for append in f.fix.appends}
+        result.findings += safely(result, root, root / ".gitignore", "gitignore",
+                                  lambda: gitignore.check(root, planned))
 
     result.files_checked = total
     result.blind_spots.manual = Counter(f.rule_id for f in result.findings if not f.fix)
