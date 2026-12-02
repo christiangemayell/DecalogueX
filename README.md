@@ -199,6 +199,7 @@ word for it.
 | `decaloguex scan . --all` | Also show places that are only *worth a look* (by default only sure problems are shown, with one line counting the rest) |
 | `decaloguex undo` | Put back everything the last fix changed |
 | `decaloguex scan . --json` | A report for AI tools (add `--yes` to also fix) |
+| `decaloguex scan . --page` | Open the results as a page in your browser, with the cards (for when an AI runs the scan) |
 | `decaloguex scan . --no-animation` | Same screen, without the moving bars and scenes |
 | `decaloguex telemetry off` | Switch off the anonymous usage stats |
 | `pytest` | Run the tests, to check the program still works |

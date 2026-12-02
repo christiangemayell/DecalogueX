@@ -25,8 +25,9 @@ import json
 import sys
 from pathlib import Path
 
-from decaloguex import EARLY_ACCESS_NOTICE, __version__, blindspots, engine, project, telemetry, ui, undo
+from decaloguex import EARLY_ACCESS_NOTICE, __version__, blindspots, engine, page, project, telemetry, ui, undo
 from decaloguex.explain import explain
+from decaloguex.models import Severity
 
 
 def split_glued_command(argv: list[str]) -> list[str]:
@@ -65,6 +66,8 @@ def main(argv: list[str] | None = None) -> int:
     scan_cmd.add_argument("-y", "--yes", action="store_true", help="fix everything without asking")
     scan_cmd.add_argument("--dry-run", action="store_true", help="only show problems; change nothing")
     scan_cmd.add_argument("--json", action="store_true", help="print a JSON report for AI tools")
+    scan_cmd.add_argument("--page", action="store_true",
+                          help="also open the results as a page in the browser (for AI tools)")
     scan_cmd.add_argument("--all", action="store_true", dest="show_all",
                           help="also show places that are only worth a look, not just sure problems")
     scan_cmd.add_argument("--no-animation", action="store_true", help="no moving bars or spinners")
@@ -84,8 +87,9 @@ def main(argv: list[str] | None = None) -> int:
             return run_undo(Path(args.path), assume_yes=args.yes, no_color=args.no_color)
         if args.command == "telemetry":
             return run_telemetry(args.setting)
-        if args.json:
-            return run_json(Path(args.path), assume_yes=args.yes, show_all=args.show_all)
+        if args.json or args.page:
+            return run_json(Path(args.path), assume_yes=args.yes, show_all=args.show_all,
+                            open_page=args.page, data=args.json)
         # argparse turns "--dry-run" into the attribute name dry_run.
         return run_scan(Path(args.path), assume_yes=args.yes, dry_run=args.dry_run,
                         no_color=args.no_color, no_animation=args.no_animation, show_all=args.show_all)
@@ -274,7 +278,8 @@ def finish_scan(screen: ui.Screen, result, choice: str, chosen=(), applied=(), r
 # SCAN --json (for AI tools)
 # ===========================================================================
 
-def run_json(target: Path, assume_yes: bool = False, show_all: bool = False) -> int:
+def run_json(target: Path, assume_yes: bool = False, show_all: bool = False,
+             open_page: bool = False, data: bool = True) -> int:
     """Print one JSON report. No animations and no questions.
 
     Without --yes nothing is changed. With --yes every fix is applied, and
@@ -306,7 +311,10 @@ def run_json(target: Path, assume_yes: bool = False, show_all: bool = False) -> 
         "files_checked": result.files_checked,
         "languages": dict(result.languages),
         "seconds": round(result.seconds, 3),
-        "findings": [finding_json(f, result.root, applied, rejected) for f in result.findings],
+        # Most serious first, so "fix 1 and 3" means the same problems in the
+        # AI's chat and on the results page.
+        "findings": [finding_json(f, result.root, applied, rejected)
+                     for f in sorted(result.findings, key=lambda f: f.severity is not Severity.CRITICAL)],
         "blind_spots": result.blind_spots.to_dict(),
         # Places only a person can judge, hidden unless --all (see engine.py, CONFIDENCE).
         "worth_a_look": len(worth_a_look),
@@ -315,10 +323,25 @@ def run_json(target: Path, assume_yes: bool = False, show_all: bool = False) -> 
         # AI tools are asked (in SKILL.md) to pass this on to the user once.
         "notice": EARLY_ACCESS_NOTICE,
     }
+    # --page: the same results as a page in the browser, with the cards and
+    # animations the person can't see when an AI runs the scan (see page.py).
+    if open_page:
+        saved = page.save(report, result.root)
+        report["results_page"] = str(saved)
+        report["results_page_opened"] = page.open_in_browser(saved)
     # ensure_ascii=True writes characters like "…" as …, so the report
     # is plain ASCII. Otherwise, on Windows, a report saved to a file came out
     # in the old cp1252 encoding, which other programs (and AI tools) can't read.
-    print(json.dumps(report, indent=2, ensure_ascii=True))
+    if data:
+        print(json.dumps(report, indent=2, ensure_ascii=True))
+    else:
+        # A person typed "scan --page" without --json: a short message, not
+        # the AI's report.
+        count = len(report["findings"])
+        print(f"Found {count} {'problem' if count == 1 else 'problems'}. "
+              + ("The results page is open in your browser." if report["results_page_opened"]
+                 else "Open this page in your browser to see them:"))
+        print(report["results_page"])
 
     notice = telemetry.take_notice()  # told first, then sent
     if notice:
@@ -346,6 +369,10 @@ def finding_json(finding, root: Path, applied: list, rejected: list) -> dict:
         "rule": finding.rule_id,
         "severity": finding.severity.value,
         "title": finding.title,
+        # The same plain words as the cards on screen, for AI tools to pass on.
+        "icon": info.icon,
+        "headline": info.headline,
+        "what_ill_do": info.fix,
         "file": engine.relative(root, finding.path),
         "line": finding.line,
         "explanation": info.problem,

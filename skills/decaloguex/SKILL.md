@@ -12,6 +12,8 @@ and fixes the ones it can fix safely. Run it after you write or change code.
 
 ## 1. Scan (changes nothing)
 
+Always scan first, and never add `--yes` at this step.
+
 ```
 npx decaloguex scan . --json
 ```
@@ -32,13 +34,74 @@ The JSON report lists every finding with:
 
 Exit code 0 means nothing was found. Exit code 1 means there are findings.
 
-## 2. Fix
+## 2. Tell the user, then ask
 
-Tell the user what was found, then apply the automatic fixes:
+Many people using this are not programmers. Plain, simple words are the
+whole point of DecalogueX, so keep every message very basic and well spaced.
+
+**First, one short line and a choice:**
+
+> I checked your project and found **8 problems** (5 serious).
+> Do you want to see them **here in the chat**, or on a **results page** in your browser?
+
+- **Results page:** run `npx decaloguex scan . --json --page`. It opens a page in
+  their browser with DecalogueX's animated cards (it saves to
+  `.decaloguex/results.html` and the report's `results_page_opened` says if
+  it opened). Then say: "The results page is open in your browser. Tick the
+  ones you want fixed, press a button, and paste the message back here."
+  The buttons copy messages like "Fix all the DecalogueX problems",
+  "Fix DecalogueX problems 1 and 3", "Leave the DecalogueX problems, don't
+  change anything" or "Undo the DecalogueX fixes". The numbers are the
+  report's order. Treat these as the user's answer. If it didn't open, give them the
+  `results_page` path to open themselves, or show the cards in the chat.
+- **Here in the chat:** show the cards as below.
+
+**Cards in the chat.** Each finding has `icon`, `headline`, `explanation`
+and `what_ill_do` (or `manual_step`), the same plain words as DecalogueX's own
+cards. Use them, in the report's order (most serious first), numbered,
+one card per problem, with a blank line between cards:
+
+> 🔑 **1. Secret key left in your code**
+> Anyone who sees your code could use it, like leaving your house key in the front door.
+> ➜ I'll lock it away in a private file that never leaves your computer.
+>
+> 💉 **2. Hackers could control your database**
+> A sneaky person could type a command of their own and read or delete your data.
+> ➜ I'll keep what people type separate from the command.
+
+- Show **SERIOUS** problems before warnings, and keep the numbers the same as
+  the report and the results page, so "fix 1 and 3" means the same thing.
+- For a `manual` finding, write "✋ **What to do:**" and say the step in
+  everyday words.
+- Use everyday words only. Leave out code terms such as `ORDER BY`, `str(e)`,
+  `textContent`, `SECRET_KEY`, rule IDs or package names, unless the user
+  writes like a programmer or asks for the technical details. Don't paste code.
+- Short sentences. No long paragraphs. No tables.
+
+**Then ask before changing anything**, and wait for the answer:
+
+> What would you like to do?
+> **Fix all** · **Fix some** (tell me the numbers) · **Leave it**
+
+Never apply fixes just because the user asked you to check or scan.
+
+## 3. Fix (only after the user says yes)
+
+To fix everything that can be fixed automatically:
 
 ```
 npx decaloguex scan . --json --yes
 ```
+
+If the user is using the results page, add `--page`
+(`npx decaloguex scan . --json --yes --page`). The page then opens again
+showing what was fixed, what's left, and an **Undo the fixes** button.
+
+If the user chose only some problems, don't use `--yes` (it fixes everything);
+make just those changes yourself, following each finding's explanation.
+
+Afterwards, keep it short and plain: "✔ Fixed 6 problems." Then list anything
+still left as cards, the same way as above.
 
 Each fixed finding now has `"status": "fixed"`. Secrets are moved into
 `.env`, and `.env` is added to `.gitignore`.
@@ -52,7 +115,7 @@ Then handle every `manual` finding yourself, following its `manual_step`.
 For example: check a table or column name against a fixed list of allowed
 names, or move a key out of browser code and onto the server.
 
-## 3. Check and, if needed, undo
+## 4. Check and, if needed, undo
 
 Run the project's tests after fixing. If something broke:
 
@@ -60,7 +123,10 @@ Run the project's tests after fixing. If something broke:
 npx decaloguex undo --yes
 ```
 
-This puts every file back exactly as it was before the last fix.
+This puts every file back exactly as it was before the last fix. Do this when
+the user says "Undo the DecalogueX fixes" (the results page's Undo button
+copies exactly that). Afterwards, if they use the results page, run
+`npx decaloguex scan . --json --page` so it shows the problems again.
 
 ## Rules of thumb
 
