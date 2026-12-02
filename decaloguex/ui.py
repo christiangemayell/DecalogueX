@@ -156,7 +156,13 @@ class Screen:
     def ask(self, ask: Ask, question: str) -> str:
         """Ask a question and return the answer, tidied up."""
         self.cursor(True)  # the person needs to see where they're typing
-        return ask(question).strip().lower()
+        try:
+            return ask(question).strip().lower()
+        except EOFError:
+            # Nobody can type an answer (for example, an AI ran the scan),
+            # so take the safe choice: change nothing.
+            print()
+            return "n"
 
     # --- drawing helpers -----------------------------------------------------
 
