@@ -83,6 +83,12 @@ after it writes code.
   claude plugin marketplace add christiangemayell/decaloguex
   claude plugin install decaloguex@decaloguex
   ```
+- **Claude Code in VS Code (the chat panel):** `/plugin` doesn't work there,
+  so add the skill by hand. Make a folder called `decaloguex` inside your
+  `.claude/skills` folder (`C:\Users\<you>\.claude\skills` on Windows,
+  `~/.claude/skills` on a Mac), and save
+  [SKILL.md](https://raw.githubusercontent.com/christiangemayell/decaloguex/main/skills/decaloguex/SKILL.md)
+  into it. Start a new chat and it's ready.
 - **Cursor, Codex and other tools that support Agent Skills:** copy the
   `skills/decaloguex` folder into your project's `.agents/skills/` folder
   (or `.cursor/skills/` or `.claude/skills/`).
