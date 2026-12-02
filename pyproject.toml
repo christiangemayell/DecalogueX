@@ -15,7 +15,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "decaloguex"
-version = "0.2.0"  # keep in sync with decaloguex/__init__.py and npm/package.json
+version = "0.3.0"  # keep in sync with decaloguex/__init__.py and npm/package.json
 description = "Crash Doctor: finds and fixes the security and crash bugs AI coding tools leave behind."
 readme = "README.md"
 license = "MIT"
