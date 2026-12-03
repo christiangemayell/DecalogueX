@@ -31,261 +31,287 @@ class Explanation:
 EXPLANATIONS = {
     # --- Secrets ---------------------------------------------------------------
     "SEC-001": Explanation(
-        "🔑", "Secret key left in your code",
-        "This is a key to one of your online accounts, and anyone who sees your code could use it, "
-        "like leaving your house key in the front door.",
-        "I'll lock it away in a private file that never leaves your computer.",
+        "🔑", "A secret key is written in your code",
+        "This key unlocks one of your online accounts (like payments or AI). Anyone who sees your code "
+        "could copy it and use your account, like leaving your house key in the front door.",
+        "I'll move it to a private file that stays on your computer.",
     ),
     "SEC-002": Explanation(
-        "🔑", "Password or secret written in your code",
-        "A password or secret key is typed right into your code, where anyone reading it can see it.",
-        "I'll lock it away in a private file that never leaves your computer.",
+        "🔑", "A password is written in your code",
+        "A password is typed right into your code, so anyone who reads your code can see it and use it.",
+        "I'll move it to a private file that stays on your computer.",
     ),
     "SEC-006": Explanation(
-        "🔐", "A login password is written into your code",
-        "This creates an account with a password typed right into the code, so anyone who sees the code can "
-        "log in with it, sometimes as the admin.",
+        "🔐", "A login password is written in your code",
+        "Your app makes an account with a password typed right into the code. Anyone who sees the code "
+        "can log in with it, sometimes as the admin.",
         "I'll tell you how to set the password safely.",
     ),
     "SEC-003": Explanation(
-        "🔑", "Master key left in your code",
-        "This is a private key, like a master password for your server, and it's sitting in plain sight.",
+        "🔑", "A master key is written in your code",
+        "This is a master key to the computer your website runs on, and anyone who sees your code can "
+        "copy it.",
         "This one is too delicate for me to move, so I'll tell you how to do it.",
     ),
+    "SEC-005": Explanation(
+        "🔑", "A secret key every visitor can see",
+        "This secret is named in a way that bundles it into your website, so anyone visiting can open the "
+        "page's files and copy it.",
+        "I'll show you how to keep it hidden where visitors can't reach it.",
+    ),
+    "SEC-004": Explanation(
+        "🔑", "A backup password anyone can guess",
+        "If your real secret is ever missing, your app quietly uses a backup one that's written in your "
+        "code, like a lock that opens with a password printed in the public instructions.",
+        "I'll remove the backup, so the app stops instead of running unlocked, and put a fresh secret "
+        "in your private file so it still works on your computer.",
+    ),
+
+    # --- Who can see and change what -----------------------------------------
     "AUTH-001": Explanation(
-        "🚧", "Logged-out visitors get past the owner check",
-        "This checks that the data belongs to the person asking, but when nobody is logged in the check "
-        "is quietly skipped, so anyone can reach everyone's data.",
-        "I'll show you the one line to add so logged-out visitors are turned away first.",
+        "🚧", "Logged-out visitors can see everyone's data",
+        "Your app checks that people only see their own things, but if someone isn't logged in, the check "
+        "is skipped, so anyone can see everyone's data.",
+        "I'll show you the one line that turns logged-out visitors away first.",
     ),
     "AUTH-002": Explanation(
-        "🚧", "Anyone logged in can change anyone's data",
-        "This changes or deletes something picked by an ID in the web address, but never checks it belongs "
-        "to the person asking, so anyone could change the number and edit someone else's.",
-        "I'll show you the check to add so people can only change their own things.",
+        "🚧", "People can change or delete other people's things",
+        "Anyone logged in can change one number in the web address and edit or delete someone else's "
+        "things, like their posts, orders or workouts.",
+        "I'll show you the check that makes sure people can only change their own.",
     ),
+    "JWT-001": Explanation(
+        "🎫", "Anyone could log in as anyone",
+        "Your app accepts login passes without checking they're real, so someone could make a fake one and "
+        "log in as any user, even the admin.",
+        "I'll show you the one setting that checks they're real.",
+    ),
+    "MASS-001": Explanation(
+        "📝", "Visitors could make themselves the admin",
+        "Your app saves everything a visitor sends, so they could secretly add \"make me an admin\" "
+        "and it would be saved.",
+        "I'll tell you how to save only what your form asks for.",
+    ),
+    "CSRF-001": Explanation(
+        "🎭", "Other websites could act as your users",
+        "A protection is switched off, so a bad website could secretly make your logged-in users do things "
+        "on your site, like change their settings.",
+        "I'll show you when it's safe to switch off, and how to turn it back on.",
+    ),
+    "RLS-001": Explanation(
+        "🗄️", "Anyone could read or change your data",
+        "This part of the place your app stores its data has no rules about who can use it, so anyone "
+        "who visits your app could read or change all of it.",
+        "I'll show you the rules to add so people only see their own data.",
+    ),
+
+    # --- Visitors taking control ----------------------------------------------
     "CMD-001": Explanation(
-        "💣", "Visitors could run commands on your server",
-        "Text a visitor typed is glued into a computer command, so they can add their own command, "
-        "like one that deletes everything.",
-        "I'll show you how to pass the value safely, without a command line in between.",
+        "💣", "Visitors could take over the computer your website runs on",
+        "Words a visitor types are passed to the computer as an instruction, so they could add an "
+        "instruction of their own, like deleting everything.",
+        "I'll show you how to pass their words safely.",
     ),
     "EVAL-001": Explanation(
-        "💣", "Visitors could run their own code",
-        "Text a visitor typed is run as code, so they can type code that does anything your app can do.",
-        "I'll show you how to read the value as plain data instead.",
+        "💣", "Visitors could make your app do anything",
+        "Words a visitor types are run as instructions, so they could type instructions that do anything "
+        "your app can do.",
+        "I'll show you how to treat their words as plain text instead.",
     ),
     "PATH-001": Explanation(
-        "📂", "Visitors pick which file is opened",
-        "A visitor can ask for any file, like ../../.env, and download your secrets or delete files.",
+        "📂", "Visitors could download your private files",
+        "Visitors choose which file your app opens, so they could ask for your secret files and download "
+        "them, or delete files.",
         "I'll show you how to only allow the files you mean to share.",
     ),
     "DESER-001": Explanation(
-        "📦", "Loaded data could run hidden code",
-        "This way of loading data can create objects and run code hidden inside it.",
-        "I'll switch to the safe loader where I can, and tell you how otherwise.",
+        "📦", "Opening this data could run harmful instructions",
+        "The way your app opens this saved data lets hidden instructions inside it run, so a bad file "
+        "could take over your app.",
+        "I'll switch to the safe way where I can, and tell you how otherwise.",
     ),
     "NOSQL-001": Explanation(
-        "🗃️", "Database search can be twisted",
-        "A visitor can change what this MongoDB search looks for, and see or change everyone's data.",
-        "I'll show you how to turn the input into plain text first.",
+        "🗃️", "Hackers could see or change everyone's data",
+        "Visitors can change what your app looks up in your stored data, so they could see or change "
+        "other people's information.",
+        "I'll show you how to treat what they type as plain words only.",
     ),
     "REDIRECT-001": Explanation(
-        "↪️", "Your site can be used to send people to scam sites",
-        "A visitor picks where your site sends people, so scammers can share links that look like yours.",
+        "↪️", "Your site could send people to scam sites",
+        "A visitor can choose where your site sends people next, so scammers can share links that start "
+        "on your site and end on theirs.",
         "I'll show you how to only allow your own pages.",
     ),
     "SSRF-001": Explanation(
-        "🛰️", "Your server fetches any address a visitor gives",
-        "A visitor can make your server open private addresses, like internal systems or cloud passwords.",
+        "🛰️", "Visitors could use your website to reach private places",
+        "Your website opens any web address a visitor gives it, so they can make it open private places "
+        "only your website should reach, and see what's there.",
         "I'll show you how to only allow addresses you trust.",
     ),
     "XXE-001": Explanation(
-        "📄", "XML files could read your server's files",
-        "This XML reader follows links inside the file, so an uploaded XML file can read files on your server.",
+        "📄", "Uploaded files could read your private files",
+        "The way your app opens this kind of file (XML) lets a specially made file reach into your "
+        "website's private files.",
         "I'll show you the one setting that switches that off.",
     ),
-    "HASH-001": Explanation(
-        "🔓", "Passwords are scrambled the weak way",
-        "MD5 and SHA-1 can be reversed in seconds, so stolen passwords would be readable.",
-        "I'll show you the password scrambler made for the job.",
-    ),
-    "CSRF-001": Explanation(
-        "🎭", "Fake form protection is switched off",
-        "Other websites can submit forms on your site as your logged-in visitors.",
-        "I'll show you when it's safe to switch off, and how to turn it back on.",
-    ),
-    "SEC-005": Explanation(
-        "🔑", "A secret key with a public name",
-        "Names starting with NEXT_PUBLIC_, VITE_ or REACT_APP_ are built into the page every visitor "
-        "downloads, so this secret can be read by anyone.",
-        "I'll show you how to keep it on your server instead.",
-    ),
-    "JWT-001": Explanation(
-        "🎫", "Fake logins would be accepted",
-        "Login tokens are accepted without checking their signature, so anyone can make one saying "
-        "they're any user, even an admin.",
-        "I'll show you the one setting that makes the check happen.",
-    ),
     "UPLOAD-001": Explanation(
-        "📎", "Uploads aren't checked",
-        "Files people upload are saved without checking what they are, so someone could upload a script "
-        "or a huge file.",
+        "📎", "Anything can be uploaded",
+        "Files people upload are saved without checking what they are, so someone could upload something "
+        "harmful, or a file big enough to fill up your storage.",
         "I'll show you how to only accept the files you expect.",
     ),
-    "RAND-001": Explanation(
-        "🎲", "Codes that can be guessed",
-        "This secret code or token is made with random numbers that can be predicted.",
-        "I'll show you the secure random-number tool to use instead.",
+    "HASH-001": Explanation(
+        "🔓", "Stolen passwords could be read",
+        "Your users' passwords are scrambled in an old, weak way. If someone stole them, they could "
+        "unscramble them in seconds.",
+        "I'll show you the strong way to scramble passwords.",
     ),
+    "RAND-001": Explanation(
+        "🎲", "Secret codes that can be guessed",
+        "Codes your app makes to keep things private (like password-reset links) can be predicted, so "
+        "someone could guess them.",
+        "I'll show you the safe way to make them.",
+    ),
+
+    # --- AI features -----------------------------------------------------------
     "AI-001": Explanation(
-        "🤖", "Your AI key is in the browser",
-        "The AI service's key is sent to every visitor, so anyone can copy it and run up your bill.",
-        "I'll show you how to call the AI from your server instead.",
+        "🤖", "Anyone could use your AI account, and you'd pay",
+        "The key to your AI account is sent to everyone who visits your website, so anyone can copy it and "
+        "use it on your bill.",
+        "I'll show you how to keep it hidden from visitors.",
     ),
     "AI-002": Explanation(
-        "🤖", "AI answers are trusted blindly",
-        "What the AI writes is put straight into the page, the database or code that runs, and a visitor "
-        "can trick the AI into writing an attack.",
-        "I'll show you how to treat AI answers like anything else a visitor sends.",
+        "🤖", "Your app trusts whatever the AI says",
+        "What the AI writes goes straight into your pages or data. A visitor could trick the AI into "
+        "writing something harmful, and your app would use it.",
+        "I'll show you how to check AI answers before using them.",
     ),
     "AI-003": Explanation(
         "💸", "Nothing stops a huge AI bill",
-        "Nothing limits how often people can use your AI features, so one script could make thousands of "
-        "requests and run up a big bill.",
+        "Nothing limits how often people can use your AI features, so someone could use them thousands of "
+        "times automatically and run up a big bill.",
         "I'll show you how to add a limit.",
     ),
-    "RLS-001": Explanation(
-        "🗄️", "Your database is open to everyone",
-        "This database table has no access rules (or a rule that lets anyone change it), so anyone with "
-        "your app's public key can read or change the data.",
-        "I'll show you the rules to add so people only see their own data.",
-    ),
-    "SEC-004": Explanation(
-        "🔑", "Backup secret anyone can guess",
-        "If the real secret is ever missing, your app quietly uses a backup word that's written in your "
-        "code, like a lock that opens with a password printed in the public instructions.",
-        "I'll remove the backup, so the app stops instead of running unlocked, and put a fresh secret "
-        "in your private .env file so it still works on your computer.",
-    ),
 
-    # --- .gitignore ------------------------------------------------------------
+    # --- Keeping secret files off GitHub ---------------------------------------
     "GIT-001": Explanation(
-        "🙈", "Secret files could be uploaded",
-        "Some secret files aren't on the \"never upload\" list, so they could end up online by accident.",
+        "🙈", "Secret files could be uploaded to GitHub",
+        "Some secret files aren't on your \"never upload\" list, so they could end up online by accident.",
         "I'll add them to the list.",
     ),
     "GIT-002": Explanation(
-        "🙈", "A secret file was already saved",
-        "A secret file has already been saved to your project's history, so it may already be online.",
+        "🙈", "A secret file was already saved to GitHub's history",
+        "A secret file has already been saved in your project's history, so it may already be online.",
         "I can't undo the past, so I'll tell you how to remove it and stay safe.",
     ),
     "GIT-003": Explanation(
         "🙈", "No \"never upload\" list",
-        "Your project has no list of files to keep private, so secrets could be uploaded with everything else.",
+        "Your project has no list of files to keep private, so your secrets could be uploaded to GitHub "
+        "with everything else.",
         "I'll create the list, with your secret files already on it.",
     ),
 
-    # --- SQL ------------------------------------------------------------------
+    # --- Stored data -------------------------------------------------------------
     "SQL-001": Explanation(
-        "💉", "Hackers could control your database",
-        "Your app pastes whatever people type straight into a database command, "
-        "so a sneaky person could type a command of their own and read or delete your data.",
-        "I'll keep what people type separate from the command, so it's only ever treated as plain text.",
+        "💉", "Hackers could read or delete all your data",
+        "When people type into your app (like a search box), your app passes their words straight to the "
+        "place your data is stored. A hacker could type special words that show or delete everyone's data.",
+        "I'll make your app treat what people type as plain words only, never as instructions.",
     ),
     "SQL-002": Explanation(
-        "💉", "Hackers could control your database",
-        "Your app builds a database command out of whatever people type, "
-        "so a sneaky person could slip in a command of their own.",
-        "I'll keep what people type separate from the command, so it's only ever treated as plain text.",
+        "💉", "Hackers could read or delete all your data",
+        "Your app mixes what people type into its instructions for your stored data, so a hacker could "
+        "type special words that show or delete everyone's data.",
+        "I'll make your app treat what people type as plain words only, never as instructions.",
     ),
 
-    # --- Errors ---------------------------------------------------------------
+    # --- When things go wrong ----------------------------------------------------
     "ERR-001": Explanation(
-        "🤫", "Your app shows its secrets when it breaks",
-        "When something goes wrong, visitors see the raw error, which can reveal private details "
-        "about your app and the people using it.",
-        "Visitors will see a friendly \"Something went wrong\" instead, and the real error is kept just for you.",
+        "🤫", "Your app shows private details when it breaks",
+        "When something goes wrong, visitors see the full technical error message, which can give away "
+        "private details about your app and the people using it.",
+        "Visitors will see a friendly \"Something went wrong\" instead, and the details are kept just for you.",
     ),
-
-    # --- Async ----------------------------------------------------------------
+    "DEBUG-001": Explanation(
+        "🐞", "Your app is still in testing mode",
+        "Testing mode is still on. When something breaks, it shows anyone a detailed page of your code and "
+        "settings, sometimes even passwords.",
+        "I'll keep testing mode on your computer only, and switch it off once your app is online.",
+    ),
     "ASYNC-001": Explanation(
-        "💥", "One error could crash your whole website",
-        "If something goes wrong on this page, nothing catches the error, so it can take the whole site "
-        "down for everyone.",
-        "I'll add a safety net that catches the error so the site keeps running.",
+        "💥", "One mistake could take your whole website down",
+        "If anything goes wrong on this page, your whole website could stop working for everyone, not just "
+        "for the person who hit the problem.",
+        "I'll add a safety net so a problem only affects that one page.",
     ),
     "ASYNC-002": Explanation(
-        "📡", "No backup plan if the internet fails",
-        "This code asks for something over the internet but has no plan for when the answer doesn't come.",
-        "I'll add a backup plan that notes the problem instead of failing silently.",
+        "📡", "Fails silently if another website doesn't answer",
+        "Your app gets information from another website. If that site is slow or down, your app just "
+        "fails, and nobody is told why.",
+        "I'll make your app write down the problem so you can see what went wrong.",
     ),
     "ASYNC-003": Explanation(
-        "⏳", "A job that never actually runs",
-        "This code starts a job but forgets to wait for it, so the job never happens.",
-        "I'll add the missing \"wait for it\" instruction.",
+        "⏳", "Something your app should do never gets done",
+        "Your app is told to do something, like send an email or save a change, but it moves on without "
+        "doing it. The email never arrives or the change is never saved, and nobody is told.",
+        "I'll make your app finish it before moving on.",
     ),
     "ASYNC-004": Explanation(
-        "⏳", "A background job could vanish",
-        "This starts a job in the background, but nothing holds on to it, so it can be thrown away halfway through.",
-        "I'll keep hold of the job until it's finished.",
+        "⏳", "Something your app starts might never finish",
+        "Your app starts something to finish later, like sending an email, but can forget about it "
+        "halfway, so it might never finish.",
+        "I'll make your app keep track of it until it's done.",
     ),
     "ASYNC-005": Explanation(
-        "💥", "One error could crash your whole app",
-        "This job is set up so that if it fails, nothing can catch the error, and the whole app crashes.",
-        "I'll change it so errors can be caught safely.",
+        "💥", "One mistake could crash your whole app",
+        "If this part of your app hits a problem, the whole app stops, and nothing can step in to stop it.",
+        "I'll change it so problems here can be caught and handled.",
     ),
     "ASYNC-006": Explanation(
-        "💥", "A background job could crash everything",
-        "If this background job crashes, it takes the whole program down with it, not just itself.",
-        "I'll add a safety net so a crash in the job stays inside the job.",
+        "💥", "One problem could crash your whole app",
+        "This part of your app runs alongside everything else. If it hits a problem, your whole app stops, "
+        "not just this part.",
+        "I'll add a safety net so a problem here stays here.",
     ),
     "ASYNC-007": Explanation(
-        "⏳", "Background errors disappear without a trace",
-        "If this background job fails, the error is quietly thrown away, so you'd never know something broke.",
-        "I'll make sure any error gets printed so you can see it.",
+        "🫥", "Things could break without you ever knowing",
+        "If this part of your app goes wrong, the error is quietly thrown away, so something breaks and "
+        "you'd never find out.",
+        "I'll make sure problems get written down where you can see them.",
     ),
     "ASYNC-008": Explanation(
-        "💥", "A background job could crash your app",
-        "This starts a job that runs on its own with no safety net, so one error inside it can crash the app.",
-        "I'll tell you how to give it a safety net.",
+        "💥", "One problem could crash your app",
+        "This part of your app runs on its own with no safety net, so one problem inside it can make your "
+        "whole app stop.",
+        "I'll tell you how to add a safety net.",
     ),
-    # --- Web safety ---------------------------------------------------------
-    "DEBUG-001": Explanation(
-        "🐞", "Debug mode is left on",
-        "When something breaks, debug mode shows anyone a detailed page of your code and settings, "
-        "sometimes even passwords.",
-        "I'll make debug mode stay on for you on your computer, and switch off once the app is online.",
+    "ASYNC-009": Explanation(
+        "🫥", "Things could break without you ever knowing",
+        "If this part of your app goes wrong, the error is quietly thrown away, so something breaks and "
+        "you'd never find out.",
+        "I'll tell you how to make problems show up where you can see them.",
     ),
+
+    # --- Web safety ----------------------------------------------------------------
     "XSS-001": Explanation(
-        "🪤", "Visitors could sneak scripts into your pages",
-        "This puts raw HTML into a page, so if a visitor types code into it, that code can run in other "
-        "visitors' browsers and steal their logins.",
-        "I'll make sure what visitors type is shown as plain text, not run as code.",
+        "🪤", "Visitors could sneak harmful code into your pages",
+        "Words visitors type are added to your page as code, not as plain text. Someone could type code "
+        "that runs for other visitors and steals their logins.",
+        "I'll make sure what visitors type is shown as plain text only.",
     ),
     "CORS-001": Explanation(
-        "🚪", "Any website can use your server",
-        "Your server lets every website on the internet call it, so a bad site could use it on your "
-        "visitors' behalf.",
+        "🚪", "Any website can talk to your app",
+        "Your app lets every website on the internet send it requests, so a bad website could use your app "
+        "while pretending to be your visitors.",
         "I'll tell you how to allow only your own website.",
     ),
     "TLS-001": Explanation(
-        "🔓", "A security check is switched off",
-        "The check that proves you're talking to the real server is turned off, so someone on the same "
-        "Wi-Fi could pretend to be it and read everything.",
+        "🔓", "A safety check is switched off",
+        "Your app doesn't check it's talking to the real website, so someone on the same Wi-Fi could "
+        "pretend to be it and read everything.",
         "I'll tell you how to switch the check back on safely.",
     ),
-    "MASS-001": Explanation(
-        "📝", "Visitors could give themselves extra powers",
-        "Everything a visitor sends gets saved, so they could add a field like \"admin: yes\" that your "
-        "form never had.",
-        "I'll tell you how to save only the fields you choose.",
-    ),
-    "ASYNC-009": Explanation(
-        "⏳", "Background errors disappear without a trace",
-        "If this background job fails, the error is quietly thrown away, so you'd never know something broke.",
-        "I'll tell you how to catch and show the error.",
-    ),
+
     # --- Ready to go live? (rules/launch.py) --------------------------------
     "LAUNCH-001": Explanation(
         "📭", "Your form doesn't send anything",
@@ -300,20 +326,21 @@ EXPLANATIONS = {
         "I'll tell you which links to fill in.",
     ),
     "LAUNCH-003": Explanation(
-        "🧩", "Placeholder content left on your site",
-        "Your page still has made-up filler, like a fake email address or 'Lorem ipsum', that visitors will see.",
+        "🧩", "Made-up filler is still on your site",
+        "Your page still has placeholder content, like a fake email address or 'Lorem ipsum' text, that "
+        "visitors will see.",
         "I'll tell you what to replace.",
     ),
     "LAUNCH-004": Explanation(
-        "🐢", "A try-it-out tool is running your styles",
-        "Your page loads Tailwind from a server its makers say is only for trying things out, which makes "
-        "your site slower and can change without warning.",
+        "🐢", "Your site's look comes from a test-only version",
+        "Your page gets its styling from a version its makers say is only for trying things out, which "
+        "makes your site slower and can change without warning.",
         "I'll tell you how to set it up properly.",
     ),
     "LAUNCH-005": Explanation(
         "🏷️", "Claims your visitors will believe",
-        "Your page shows things like certifications, statistics or customer quotes. If an AI made them up, "
-        "publishing them is misleading advertising.",
+        "Your page shows things like awards, numbers or customer quotes. If an AI made them up, publishing "
+        "them is misleading advertising.",
         "I'll point them out so you can check each one is true.",
     ),
 }
