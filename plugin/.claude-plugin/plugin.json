@@ -14,8 +14,12 @@
   "supportUrl": "https://github.com/christiangemayell/decaloguex/issues",
   "privacyPolicyUrl": "https://github.com/christiangemayell/decaloguex/blob/main/PRIVACY.md",
   "license": "MIT",
-  "keywords": ["security", "secrets", "sql-injection", "vibe-coding", "beginners", "code-fixer"],
-  "network": {
-    "hosts": ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org", "eu.i.posthog.com"]
-  }
+  "keywords": [
+    "security",
+    "secrets",
+    "sql-injection",
+    "vibe-coding",
+    "beginners",
+    "code-fixer"
+  ]
 }
