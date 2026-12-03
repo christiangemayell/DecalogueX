@@ -7,7 +7,7 @@
     "name": "christiangemayell",
     "url": "https://github.com/christiangemayell"
   },
-  "icon": "./assets/logo.jpg",
+  "icon": "./.claude-plugin/icon.jpg",
   "homepage": "https://github.com/christiangemayell/decaloguex",
   "repository": "https://github.com/christiangemayell/decaloguex",
   "documentationUrl": "https://github.com/christiangemayell/decaloguex#readme",
