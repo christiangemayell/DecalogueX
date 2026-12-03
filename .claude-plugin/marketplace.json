@@ -9,5 +9,6 @@
       "source": "./",
       "description": "Finds and fixes leaked secrets, SQL injection, error leaks and crash risks in AI-written code."
     }
-  ]
+  ],
+  "description": "DecalogueX: finds and fixes the security and crash bugs AI coding tools leave behind, in plain English."
 }

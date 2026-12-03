@@ -221,6 +221,25 @@ el.innerHTML = bundledIcon;
 DecalogueX also respects the markers other tools use, like `nosemgrep`,
 `NOSONAR`, `# nosec` and `rubocop:disable Rails/OutputSafety`.
 
+## What DecalogueX runs, sends and fetches
+
+Everything, in one place:
+
+- **Runs:** the `decaloguex` program, on your own computer. As an AI skill,
+  your AI runs `npx decaloguex@<version> scan . --json` (a fixed version).
+- **Fetches (once):** the first time, `npx` downloads DecalogueX from npm
+  (registry.npmjs.org), and DecalogueX's Python part from PyPI (pypi.org and
+  files.pythonhosted.org). Nothing is downloaded after that.
+- **Reads:** the files in the folder you scan. Your code never leaves your
+  computer.
+- **Changes:** only the files you agree to fix. Every change is saved first,
+  so `decaloguex undo` can put it back.
+- **Opens:** with `--page`, a results page saved inside your project's
+  `.decaloguex` folder, opened in your own browser. The page loads nothing
+  from the internet.
+- **Sends:** anonymous usage counts to PostHog (eu.i.posthog.com), as
+  described below. Never your code, file names or secrets. You can switch it off.
+
 ## Privacy
 
 DecalogueX sends **anonymous usage stats** so it can be improved: things like

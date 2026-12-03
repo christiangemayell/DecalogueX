@@ -2,7 +2,7 @@
 name: decaloguex
 description: Scan and fix security and crash bugs that AI coding tools commonly leave behind - leaked API keys and passwords, SQL injection, error messages that leak private details, and async code that can crash a server. Use after writing or changing code, before committing, or when the user asks to check code for security problems. Works on JavaScript, TypeScript, Python, PHP, Java, C#, Go, Ruby, Kotlin, Swift, HTML, Vue and Svelte.
 license: MIT
-compatibility: Needs Python 3.10+ (pip install decaloguex) or Node.js (npx decaloguex).
+compatibility: Needs Python 3.10+ (pip install decaloguex==0.3.2) or Node.js (npx decaloguex@0.3.2).
 ---
 
 # DecalogueX: Crash Doctor
@@ -27,7 +27,7 @@ and fixes the ones it can fix safely. Run it after you write or change code.
 Always scan first, and never add `--yes` at this step.
 
 ```
-npx decaloguex scan . --json
+npx decaloguex@0.3.2 scan . --json
 ```
 
 If `decaloguex` is installed with pip, `decaloguex scan . --json` works too.
@@ -56,7 +56,7 @@ whole point of DecalogueX, so keep every message very basic and well spaced.
 > I checked your project and found **8 problems** (5 serious).
 > Do you want to see them **here in the chat**, or on a **results page** in your browser?
 
-- **Results page:** run `npx decaloguex scan . --json --page`. It opens a page in
+- **Results page:** run `npx decaloguex@0.3.2 scan . --json --page`. It opens a page in
   their browser with DecalogueX's animated cards (it saves to
   `.decaloguex/results.html` and the report's `results_page_opened` says if
   it opened). Then say: "The results page is open in your browser. Tick the
@@ -102,11 +102,11 @@ Never apply fixes just because the user asked you to check, scan or "fix the pro
 To fix everything that can be fixed automatically:
 
 ```
-npx decaloguex scan . --json --yes
+npx decaloguex@0.3.2 scan . --json --yes
 ```
 
 If the user is using the results page, add `--page`
-(`npx decaloguex scan . --json --yes --page`). The page then opens again
+(`npx decaloguex@0.3.2 scan . --json --yes --page`). The page then opens again
 showing what was fixed, what's left, and an **Undo the fixes** button.
 
 If the user chose only some problems, don't use `--yes` (it fixes everything);
@@ -132,13 +132,13 @@ names, or move a key out of browser code and onto the server.
 Run the project's tests after fixing. If something broke:
 
 ```
-npx decaloguex undo --yes
+npx decaloguex@0.3.2 undo --yes
 ```
 
 This puts every file back exactly as it was before the last fix. Do this when
 the user says "Undo the DecalogueX fixes" (the results page's Undo button
 copies exactly that). Afterwards, if they use the results page, run
-`npx decaloguex scan . --json --page` so it shows the problems again.
+`npx decaloguex@0.3.2 scan . --json --page` so it shows the problems again.
 
 ## Rules of thumb
 

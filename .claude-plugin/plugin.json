@@ -1,12 +1,21 @@
 {
   "name": "decaloguex",
-  "version": "0.3.1",
-  "description": "Crash Doctor: finds and fixes the security and crash bugs AI coding tools leave behind.",
+  "displayName": "DecalogueX",
+  "version": "0.3.2",
+  "description": "Finds and fixes the security and crash bugs AI coding tools leave behind, explained in plain English anyone can understand.",
   "author": {
-    "name": "christiangemayell"
+    "name": "christiangemayell",
+    "url": "https://github.com/christiangemayell"
   },
+  "icon": "./assets/logo.jpg",
   "homepage": "https://github.com/christiangemayell/decaloguex",
   "repository": "https://github.com/christiangemayell/decaloguex",
+  "documentationUrl": "https://github.com/christiangemayell/decaloguex#readme",
+  "supportUrl": "https://github.com/christiangemayell/decaloguex/issues",
+  "privacyPolicyUrl": "https://github.com/christiangemayell/decaloguex/blob/main/PRIVACY.md",
   "license": "MIT",
-  "keywords": ["security", "secrets", "sql-injection", "vibe-coding"]
+  "keywords": ["security", "secrets", "sql-injection", "vibe-coding", "beginners", "code-fixer"],
+  "network": {
+    "hosts": ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org", "eu.i.posthog.com"]
+  }
 }
