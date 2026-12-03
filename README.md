@@ -87,10 +87,10 @@ after it writes code.
   so add the skill by hand. Make a folder called `decaloguex` inside your
   `.claude/skills` folder (`C:\Users\<you>\.claude\skills` on Windows,
   `~/.claude/skills` on a Mac), and save
-  [SKILL.md](https://raw.githubusercontent.com/christiangemayell/decaloguex/main/skills/decaloguex/SKILL.md)
+  [SKILL.md](https://raw.githubusercontent.com/christiangemayell/decaloguex/main/plugin/skills/decaloguex/SKILL.md)
   into it. Start a new chat and it's ready.
 - **Cursor, Codex and other tools that support Agent Skills:** copy the
-  `skills/decaloguex` folder into your project's `.agents/skills/` folder
+  `plugin/skills/decaloguex` folder into your project's `.agents/skills/` folder
   (or `.cursor/skills/` or `.claude/skills/`).
 - **Any other AI tool:** add this line to your project's `AGENTS.md` file:
   ```
@@ -280,8 +280,8 @@ The full list of what's sent is at the top of `decaloguex/telemetry.py`.
 | `scripts/` | A helper that builds the practice app. |
 | `assets/` | The logo and other images for the README. |
 | `demo/` | The practice app. It's rebuilt from scratch each time, so don't edit it. |
-| `skills/` | The Agent Skill that teaches AI tools to use DecalogueX |
-| `.claude-plugin/` | The files that let Claude Code install the skill |
+| `plugin/` | The Claude plugin: the Agent Skill that teaches AI tools to use DecalogueX, and its listing details |
+| `.claude-plugin/` | Lets Claude Code install the plugin straight from this repository |
 | `npm/` | The small launcher behind `npx decaloguex` |
 | `README.md` | This file. |
 | `LICENSE` | The MIT licence: anyone may use this, with your name kept on it |
