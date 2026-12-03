@@ -10,6 +10,14 @@ compatibility: Needs Python 3.10+ (pip install decaloguex) or Node.js (npx decal
 DecalogueX checks a project for the mistakes AI-written code often contains,
 and fixes the ones it can fix safely. Run it after you write or change code.
 
+**Always follow these, every time (details in step 2):**
+
+1. After scanning, say how many problems there are in one line, then ask:
+   "Do you want to see them **here in the chat**, or on a **results page** in your browser?"
+2. Show problems as simple numbered cards (emoji, bold headline, one plain
+   sentence, ➜ what you'll do). **Never a table.** No coder words.
+3. **Ask before fixing**, and wait: **Fix all** · **Fix some** · **Leave it**.
+
 ## 1. Scan (changes nothing)
 
 Always scan first, and never add `--yes` at this step.
