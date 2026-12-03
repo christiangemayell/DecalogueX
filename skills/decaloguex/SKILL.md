@@ -17,6 +17,11 @@ and fixes the ones it can fix safely. Run it after you write or change code.
 2. Show problems as simple numbered cards (emoji, bold headline, one plain
    sentence, ➜ what you'll do). **Never a table.** No coder words.
 3. **Ask before fixing**, and wait: **Fix all** · **Fix some** · **Leave it**.
+4. If the user already asked you to **fix** (not just check), still ask point 1
+   first, then skip point 3 and fix everything DecalogueX can fix with
+   `npx decaloguex scan . --json --yes` (add `--page` if they chose the
+   results page, so it shows what was fixed and an Undo button). Then fix the
+   `manual` ones yourself.
 
 ## 1. Scan (changes nothing)
 
