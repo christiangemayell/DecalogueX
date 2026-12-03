@@ -17,11 +17,10 @@ and fixes the ones it can fix safely. Run it after you write or change code.
 2. Show problems as simple numbered cards (emoji, bold headline, one plain
    sentence, ➜ what you'll do). **Never a table.** No coder words.
 3. **Ask before fixing**, and wait: **Fix all** · **Fix some** · **Leave it**.
-4. If the user already asked you to **fix** (not just check), still ask point 1
-   first, then skip point 3 and fix everything DecalogueX can fix with
-   `npx decaloguex scan . --json --yes` (add `--page` if they chose the
-   results page, so it shows what was fixed and an Undo button). Then fix the
-   `manual` ones yourself.
+4. Do this the same way even if the user said "fix the problems". Never fix
+   before they have seen the problems (in the chat or on the results page)
+   and chosen Fix all, Fix some or Leave it. The results page has buttons for
+   that choice, so open it **without** `--yes`.
 
 ## 1. Scan (changes nothing)
 
@@ -96,7 +95,7 @@ one card per problem, with a blank line between cards:
 > What would you like to do?
 > **Fix all** · **Fix some** (tell me the numbers) · **Leave it**
 
-Never apply fixes just because the user asked you to check or scan.
+Never apply fixes just because the user asked you to check, scan or "fix the problems": they choose after seeing them.
 
 ## 3. Fix (only after the user says yes)
 
