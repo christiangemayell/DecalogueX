@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/christiangemayell/decaloguex/main/assets/logo.jpg" alt="DecalogueX logo: an ice-blue ten-point star" width="180">
+  <img src="https://raw.githubusercontent.com/christiangemayell/decaloguex/main/assets/logo.png" alt="DecalogueX logo: an ice-blue ten-point star" width="180">
 </p>
 
 # DecalogueX: Crash Doctor

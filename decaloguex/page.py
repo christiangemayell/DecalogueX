@@ -238,9 +238,10 @@ def footer(report: dict) -> str:
 # The fixed parts: the logo and the styling
 # ---------------------------------------------------------------------------
 
-# The ten-point star logo, drawn as a shape (no image file needed).
-STAR = """<svg class="star" viewBox="0 0 100 100" aria-hidden="true">
-<polygon points="50,4 58,26 79,15 72,38 96,42 76,56 89,76 65,71 61,96 50,75 39,96 35,71 11,76 24,56 4,42 28,38 21,15 42,26"/>
+# The DecalogueX ice star logo, drawn as a shape (no image file needed).
+STAR = """<svg class="star" viewBox="0 0 200 200" aria-hidden="true">
+<defs><linearGradient id="ice" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F7FF"/><stop offset="1" stop-color="#4FC3EE"/></linearGradient></defs>
+<polygon fill="url(#ice)" points="100.0,0.0 114.2,56.3 158.8,19.1 137.2,73.0 195.1,69.1 146.0,100.0 195.1,130.9 137.2,127.0 158.8,180.9 114.2,143.7 100.0,200.0 85.8,143.7 41.2,180.9 62.8,127.0 4.9,130.9 54.0,100.0 4.9,69.1 62.8,73.0 41.2,19.1 85.8,56.3"/>
 </svg>"""
 
 # The page's only script: tick boxes and copy buttons. It uses textContent and
@@ -328,7 +329,7 @@ body {{ margin: 0; background: var(--bg); color: var(--text);
 main {{ max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }}
 p {{ margin: 0 0 10px; }}
 .top {{ display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }}
-.star {{ width: 64px; height: 64px; fill: var(--ice); flex: none;
+.star {{ width: 64px; height: 64px; flex: none;
   animation: spin 1.2s ease-out both; filter: drop-shadow(0 0 12px rgba(159,216,255,.5)); }}
 .brand {{ font-weight: 800; letter-spacing: .12em; font-size: 20px; margin: 0; }}
 .brand span {{ color: var(--ice); font-weight: 600; }}
